@@ -6,7 +6,7 @@ const ctx = canvas.getContext("2d");
 const radarCanvas = document.querySelector("#radar");
 const radarCtx = radarCanvas?.getContext("2d");
 const radarContact = document.querySelector("#radar-contact");
-const RADAR_RANGE = 250;
+const RADAR_RANGE = 250;\nconst logList = document.querySelector("#log-list");\nconst logState = document.querySelector("#log-state");
 
 const W = canvas.width, H = canvas.height;
 const ui = {
@@ -26,11 +26,25 @@ let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, bossSpaw
 let stars = Array.from({length:105},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:i%9===0?3:1,v:18+Math.random()*65,tw:Math.random()*6}));
 const nebulae=Array.from({length:12},(_,i)=>({x:(i*83+31)%W,y:i*61+20,w:28+(i%4)*13,h:8+(i%3)*5,c:i%2?"#39205d":"#123b58"}));
 ui.high.textContent = String(highScore).padStart(6,"0");
+function addLog(message,type="system"){
+  if(!logList)return;
+  const item=document.createElement("li");
+  item.className="log-entry "+type;
+  const time=document.createElement("time");
+  time.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(Math.floor(elapsed%60)).padStart(2,"0");
+  const text=document.createElement("span");
+  text.textContent=message;
+  item.append(time,text);
+  logList.append(item);
+  while(logList.children.length>9)logList.firstElementChild.remove();
+  logList.scrollTop=logList.scrollHeight;
+}
+
 
 function reset(){
   player = new Player(W/2,H-82); enemies=[]; bullets=[]; shots=[]; particles=[];
   score=0;elapsed=0;spawnClock=.7;fireClock=0;shake=0;boss=null;bossSpawned=false;
-  state="playing";ui.overlay.classList.add("hidden");updateHud();
+  state="playing";ui.overlay.classList.add("hidden");if(logState)logState.textContent="ACTIVE";if(logList)logList.replaceChildren();addLog("出撃シーケンス開始。パイロットリンク確立。","success");updateHud();
 }
 function updateHud(){
   ui.score.textContent=String(score).padStart(6,"0");
@@ -52,9 +66,9 @@ function firePlayer(){
 }
 function damagePlayer(){
   if(player.invuln>0)return;
-  player.lives--;player.invuln=1.65;shake=9;burst(player.x,player.y,"#7dfcff",24);
+  player.lives--;player.invuln=1.65;shake=9;burst(player.x,player.y,"#7dfcff",24);addLog("敵機の弾が直撃したぞ！ 残機 "+String(player.lives).padStart(2,"0"),"damage");
   bullets=bullets.filter(b=>Math.hypot(b.x-player.x,b.y-player.y)>65);
-  if(player.lives<=0){state="over";ui.title.innerHTML="SIGNAL<br>LOST";ui.copy.textContent="SCORE "+String(score).padStart(6,"0");ui.button.textContent="RETRY";ui.overlay.classList.remove("hidden");}
+  if(player.lives<=0){state="over";if(logState)logState.textContent="SIGNAL LOST";addLog("機体機能停止。ミッション失敗。","warning");ui.title.innerHTML="SIGNAL<br>LOST";ui.copy.textContent="SCORE "+String(score).padStart(6,"0");ui.button.textContent="RETRY";ui.overlay.classList.remove("hidden");}
   updateHud();
 }
 function update(dt){
@@ -63,7 +77,7 @@ function update(dt){
   player.update(dt,keys);
   fireClock-=dt;if(fireClock<=0){firePlayer();fireClock=.115;}
   spawnClock-=dt;
-  if(!bossSpawned&&elapsed>43){bossSpawned=true;boss=new Enemy(W/2,-90,"boss",elapsed);enemies.push(boss);}
+  if(!bossSpawned&&elapsed>43){bossSpawned=true;boss=new Enemy(W/2,-90,"boss",elapsed);enemies.push(boss);addLog("大型敵性反応！ ボス機接近。","boss");}
   if(!boss&&spawnClock<=0){spawnWave();spawnClock=Math.max(.42,1.05-elapsed*.009)+Math.random()*.28;}
   for(const e of enemies)e.update(dt,player,bullets);
   for(const b of bullets)b.update(dt);
@@ -72,7 +86,7 @@ function update(dt){
   bullets=bullets.filter(b=>b.life>0&&b.y>-25&&b.y<H+25&&b.x>-25&&b.x<W+25);
   shots=shots.filter(b=>b.life>0&&b.y>-20);
   particles=particles.filter(p=>p.life>0);
-  for(const b of shots)for(const e of enemies){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.radius+5){b.life=0;e.hp--;if(e.hp<=0){score+=e.type==="boss"?5000:e.type==="elite"?500:150;burst(e.x,e.y,e.type==="boss"?"#ff5bd6":"#ffbd68",e.type==="boss"?45:14);if(e===boss){boss=null;player.power=Math.min(3,player.power+1);ui.copy.textContent="BOSS CLEARED";}updateHud();}break;}}
+  for(const b of shots)for(const e of enemies){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.radius+5){b.life=0;e.hp--;if(e.hp<=0){score+=e.type==="boss"?5000:e.type==="elite"?500:150;burst(e.x,e.y,e.type==="boss"?"#ff5bd6":"#ffbd68",e.type==="boss"?45:14);if(e===boss){boss=null;player.power=Math.min(3,player.power+1);ui.copy.textContent="BOSS CLEARED";addLog("大型敵機を撃破。火力レベル上昇。","success");}updateHud();}break;}}
   for(const b of bullets){if(b.life>0&&Math.hypot(b.x-player.x,b.y-player.y)<b.radius+player.hitRadius)damagePlayer();}
   enemies=enemies.filter(e=>e.hp>0&&e.y<H+70);
   if(shake>0)shake=Math.max(0,shake-35*dt);
