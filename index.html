@@ -146,6 +146,52 @@
     <div class="qr-actions"><button class="widget-action secondary" id="qr-copy-url" type="button">URLをコピー</button><button class="widget-action secondary" id="qr-copy-image" type="button">QR画像をコピー</button></div>
     <footer class="widget-foot"><span>QR CODE API</span><span>SHARE CURRENT URL</span></footer>
   </section>
+  <section class="widget widget-eleven" aria-label="パブリックIPアドレス">
+    <header class="widget-head"><span>11 / PUBLIC IP</span><b id="ip-state">STANDBY</b></header>
+    <div class="ip-address" id="public-ip">---.---.---.---</div>
+    <div class="ip-details"><span>ADDRESS FAMILY</span><b id="ip-version">--</b></div>
+    <button class="widget-action" id="ip-fetch" type="button">自分のIPアドレスを取得</button>
+    <p class="widget-note" id="ip-note">外部IP確認サービスへ接続します。IPアドレスは公開しないでください。</p>
+    <footer class="widget-foot"><span>IPIFY API</span><span id="ip-updated">NOT CONNECTED</span></footer>
+  </section>
+  <section class="widget widget-twelve" aria-label="ISS現在位置">
+    <header class="widget-head"><span>12 / ISS TRACKER</span><b id="iss-state">STANDBY</b></header>
+    <div class="iss-coordinate"><span>LATITUDE</span><strong id="iss-lat">--</strong></div>
+    <div class="iss-coordinate"><span>LONGITUDE</span><strong id="iss-lon">--</strong></div>
+    <div class="iss-stats"><div><span>ALTITUDE</span><b id="iss-alt">-- km</b></div><div><span>VELOCITY</span><b id="iss-velocity">-- km/h</b></div></div>
+    <div class="widget-note" id="iss-time">Waiting for satellite telemetry.</div>
+    <footer class="widget-foot"><span>WHERETHEISS.AT</span><span>10 SEC UPDATE</span></footer>
+  </section>
+  <section class="widget widget-thirteen" aria-label="iTunes楽曲検索">
+    <header class="widget-head"><span>13 / ITUNES SEARCH</span><b id="itunes-state">READY</b></header>
+    <div class="itunes-search"><input id="itunes-query" type="search" maxlength="80" placeholder="曲名・アーティスト名" aria-label="曲名またはアーティスト名"><button class="widget-action" id="itunes-search" type="button">検索</button></div>
+    <div class="itunes-results" id="itunes-results" aria-live="polite"><p class="widget-note">曲名やアーティスト名を入力してください。</p></div>
+    <footer class="widget-foot"><span>APPLE ITUNES SEARCH API</span><span id="itunes-count">0 RESULTS</span></footer>
+  </section>
+  <section class="widget widget-fourteen" aria-label="海洋状況">
+    <header class="widget-head"><span>14 / MARINE MONITOR</span><b id="marine-state">STANDBY</b></header>
+    <div class="marine-main"><strong id="marine-wave">-- m</strong><span>WAVE HEIGHT</span></div>
+    <div class="weather-details"><span>PERIOD <b id="marine-period">-- s</b></span><span>DIRECTION <b id="marine-direction">--°</b></span></div>
+    <div class="weather-details"><span>SEA TEMP <b id="marine-temp">--°C</b></span><span>SWELL <b id="marine-swell">-- m</b></span></div>
+    <button class="widget-action" id="marine-locate" type="button">位置情報を許可して取得</button>
+    <p class="widget-note" id="marine-note">海上データのため、陸地付近では取得できない場合があります。</p>
+    <footer class="widget-foot"><span>OPEN-METEO MARINE</span><span id="marine-updated">NO LOCATION</span></footer>
+  </section>
+  <section class="widget widget-fifteen" aria-label="大気質">
+    <header class="widget-head"><span>15 / AIR QUALITY</span><b id="air-state">STANDBY</b></header>
+    <div class="air-main"><strong id="air-aqi">--</strong><span>US AQI</span></div>
+    <div class="weather-details"><span>PM2.5 <b id="air-pm25">-- μg/m³</b></span><span>PM10 <b id="air-pm10">-- μg/m³</b></span></div>
+    <div class="weather-details"><span>OZONE <b id="air-ozone">-- μg/m³</b></span><span>NO₂ <b id="air-no2">-- μg/m³</b></span></div>
+    <button class="widget-action" id="air-locate" type="button">位置情報を許可して取得</button>
+    <p class="widget-note" id="air-note">モデルによる推定値です。観測所の実測値とは異なります。</p>
+    <footer class="widget-foot"><span>OPEN-METEO AIR QUALITY</span><span id="air-updated">NO LOCATION</span></footer>
+  </section>
+  <section class="widget widget-sixteen" aria-label="世界の地震情報">
+    <header class="widget-head"><span>16 / SEISMIC ACTIVITY</span><b id="quake-state">STANDBY</b></header>
+    <div class="quake-summary"><strong id="quake-count">--</strong><span>M2.5+ / LAST 24H</span></div>
+    <ol class="quake-list" id="quake-list"><li class="widget-note">地震データを待機中...</li></ol>
+    <footer class="widget-foot"><span>USGS EARTHQUAKE FEED</span><span id="quake-updated">NOT CONNECTED</span></footer>
+  </section>
   <section class="widget widget-five" aria-label="描画性能">
   <header class="widget-head"><span>05 / RENDER MONITOR</span><b id="render-state">MEASURING</b></header>
   <div class="telemetry-vertical">
