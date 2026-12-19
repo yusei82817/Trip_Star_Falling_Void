@@ -59,6 +59,35 @@ const ui = {
   copy: document.querySelector("#overlay-copy"),
   button: document.querySelector("#start-button")
 };
+
+// Game audio: files are stored at the repository root.
+const startAudio = new Audio("./すたーと.mp3");
+const deathAudio = new Audio("./しぼう.mp3");
+const firingAudio = new Audio("./れんだー.mp3");
+startAudio.preload = "auto";
+deathAudio.preload = "auto";
+firingAudio.preload = "auto";
+firingAudio.loop = true;
+firingAudio.volume = 0.65;
+
+function playOneShot(audio) {
+  audio.pause();
+  audio.currentTime = 0;
+  const playback = audio.play();
+  if (playback?.catch) playback.catch(() => {});
+}
+function syncFiringAudio() {
+  if (state === "playing") {
+    if (firingAudio.paused) {
+      const playback = firingAudio.play();
+      if (playback?.catch) playback.catch(() => {});
+    }
+  } else if (!firingAudio.paused) {
+    firingAudio.pause();
+    firingAudio.currentTime = 0;
+  }
+}
+
 const keys = new Set();
 let state = "title", player, enemies = [], bullets = [], shots = [], particles = [];
 let score = 0, highScore = Number(localStorage.getItem("tsfv-high") || 0);
@@ -84,7 +113,7 @@ function addLog(message,type="system"){
 function reset(){
   player = new Player(W/2,H-82); enemies=[]; bullets=[]; shots=[]; particles=[];
   score=0;elapsed=0;spawnClock=.7;fireClock=0;shake=0;boss=null;bossSpawned=false;destroyedCount=0;
-  state="playing";ui.overlay.classList.add("hidden");if(logState)logState.textContent="ACTIVE";if(logList)logList.replaceChildren();addLog("出撃シーケンス開始。パイロットリンク確立。","success");updateHud();
+  state="playing";playOneShot(startAudio);syncFiringAudio();ui.overlay.classList.add("hidden");if(logState)logState.textContent="ACTIVE";if(logList)logList.replaceChildren();addLog("出撃シーケンス開始。パイロットリンク確立。","success");updateHud();
 }
 function updateHud(){
   ui.score.textContent=String(score).padStart(6,"0");
@@ -108,7 +137,7 @@ function damagePlayer(){
   if(player.invuln>0)return;
   player.lives--;player.invuln=1.65;shake=9;burst(player.x,player.y,"#7dfcff",24);addLog("敵機の弾が直撃したぞ！ 残機 "+String(player.lives).padStart(2,"0"),"damage");
   bullets=bullets.filter(b=>Math.hypot(b.x-player.x,b.y-player.y)>65);
-  if(player.lives<=0){state="over";if(logState)logState.textContent="SIGNAL LOST";addLog("機体機能停止。ミッション失敗。","warning");ui.title.innerHTML="SIGNAL<br>LOST";ui.copy.textContent="SCORE "+String(score).padStart(6,"0");ui.button.textContent="RETRY";ui.overlay.classList.remove("hidden");}
+  if(player.lives<=0){state="over";syncFiringAudio();playOneShot(deathAudio);if(logState)logState.textContent="SIGNAL LOST";addLog("機体機能停止。ミッション失敗。","warning");ui.title.innerHTML="SIGNAL<br>LOST";ui.copy.textContent="SCORE "+String(score).padStart(6,"0");ui.button.textContent="RETRY";ui.overlay.classList.remove("hidden");}
   updateHud();
 }
 function update(dt){
@@ -386,6 +415,7 @@ function frame(now){
  if(!fpsWindowStart)fpsWindowStart=now;
  if(now-fpsWindowStart>=1000){measuredFps=Math.round(fpsFrames*1000/(now-fpsWindowStart));fpsFrames=0;fpsWindowStart=now;}
  if(state==="playing")update(dt);
+ syncFiringAudio();
  draw();drawRadar();drawClocks();updateWidgets(now);requestAnimationFrame(frame);
 }
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="p"){if(state==="playing")state="paused";else if(state==="paused")state="playing";}});
