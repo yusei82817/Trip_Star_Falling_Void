@@ -16,38 +16,44 @@
       <div class="system-state"><span class="live-dot"></span><b>ONLINE</b><small>SYS. 01</small></div>
     </header>
 
-    <section class="telemetry" aria-label="システム情報">
-      <div><span class="micro-label">MISSION</span><b>VOID BREAKER</b></div>
-      <div><span class="micro-label">SECTOR</span><b>07 / NEBULA</b></div>
-      <div><span class="micro-label">THREAT</span><b class="threat">EXTREME</b></div>
-      <div class="telemetry-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </section>
-
-    <section class="hud" aria-label="ゲーム情報">
-      <div class="hud-cell score-cell"><span class="hud-label">SCORE <i>現在スコア</i></span><b id="score">000000</b><span class="hud-accent"></span></div>
-      <div class="hud-cell"><span class="hud-label">HI-SCORE <i>最高記録</i></span><b id="high-score">000000</b></div>
-      <div class="hud-cell"><span class="hud-label">STOCK <i>残機</i></span><b id="stock">03</b><span class="stock-pips"><i></i><i></i><i></i></span></div>
-      <div class="hud-cell"><span class="hud-label">POWER <i>火力レベル</i></span><b id="power">1</b></div>
-    </section>
-
-    <div class="screen-heading"><span><i></i> MAIN VIEWPORT</span><span>480 × 640 <b>60 FPS TARGET</b></span></div>
-    <div class="screen-wrap">
-      <div class="screen-corner tl"></div><div class="screen-corner tr"></div><div class="screen-corner bl"></div><div class="screen-corner br"></div>
-      <canvas id="game" width="480" height="640" aria-label="縦スクロール弾幕シューティングゲーム"></canvas>
-      <div id="overlay" class="overlay">
-        <p class="eyebrow">EXTREME MODE / MISSION 001</p>
-        <h2 id="overlay-title">THE VOID<br>IS CALLING</h2>
-        <p id="overlay-copy">星の奔流を突破せよ。</p>
-        <button id="start-button"><span>▶</span> START GAME <i>PRESS TO DEPLOY</i></button>
-        <small>MOVE <b>WASD / ARROWS</b>　 AUTO SHOT <b>ON</b><br>PAUSE <b>P</b></small>
-      </div>
+    <div class="play-layout">
+      <section class="game-column" aria-label="ゲーム画面">
+            <div class="screen-heading"><span><i></i> MAIN VIEWPORT</span><span>480 × 640 <b>60 FPS TARGET</b></span></div>
+            <div class="screen-wrap">
+              <div class="screen-corner tl"></div><div class="screen-corner tr"></div><div class="screen-corner bl"></div><div class="screen-corner br"></div>
+              <canvas id="game" width="480" height="640" aria-label="縦スクロール弾幕シューティングゲーム"></canvas>
+              <div id="overlay" class="overlay">
+                <p class="eyebrow">EXTREME MODE / MISSION 001</p>
+                <h2 id="overlay-title">THE VOID<br>IS CALLING</h2>
+                <p id="overlay-copy">星の奔流を突破せよ。</p>
+                <button id="start-button"><span>▶</span> START GAME <i>PRESS TO DEPLOY</i></button>
+                <small>MOVE <b>WASD / ARROWS</b>　 AUTO SHOT <b>ON</b><br>PAUSE <b>P</b></small>
+              </div>
+            </div>
+      </section>
+      <aside class="status-column" aria-label="戦闘管制パネル">
+        <div class="sidebar-heading"><span class="live-dot"></span> COMBAT CONTROL <small>LIVE DATA</small></div>
+            <section class="telemetry" aria-label="システム情報">
+              <div><span class="micro-label">MISSION</span><b>VOID BREAKER</b></div>
+              <div><span class="micro-label">SECTOR</span><b>07 / NEBULA</b></div>
+              <div><span class="micro-label">THREAT</span><b class="threat">EXTREME</b></div>
+              <div class="telemetry-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </section>
+        
+            <section class="hud" aria-label="ゲーム情報">
+              <div class="hud-cell score-cell"><span class="hud-label">SCORE <i>現在スコア</i></span><b id="score">000000</b><span class="hud-accent"></span></div>
+              <div class="hud-cell"><span class="hud-label">HI-SCORE <i>最高記録</i></span><b id="high-score">000000</b></div>
+              <div class="hud-cell"><span class="hud-label">STOCK <i>残機</i></span><b id="stock">03</b><span class="stock-pips"><i></i><i></i><i></i></span></div>
+              <div class="hud-cell"><span class="hud-label">POWER <i>火力レベル</i></span><b id="power">1</b></div>
+            </section>
+            <section class="control-strip">
+              <div><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><small>MOVEMENT</small></div>
+              <div><span class="keycap wide">P</span><small>PAUSE</small></div>
+              <div class="control-note"><span class="live-dot"></span> PILOT LINK STANDBY</div>
+            </section>
+        <div class="sidebar-readout"><span>FLIGHT SYSTEM</span><b>● OPERATIONAL</b><i>LINK // 001-A</i></div>
+      </aside>
     </div>
-
-    <section class="control-strip">
-      <div><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><small>MOVEMENT</small></div>
-      <div><span class="keycap wide">P</span><small>PAUSE</small></div>
-      <div class="control-note"><span class="live-dot"></span> PILOT LINK STANDBY</div>
-    </section>
     <footer><span>TSFV <b>///</b> PIXEL BULLET HELL</span><span>BUILD 0.1.0 <b>///</b> FIRST CONTACT</span><span>© VOID SYSTEMS</span></footer>
   </main>
   <script type="module" src="src/main.js"></script>
