@@ -6,6 +6,11 @@ const ctx = canvas.getContext("2d");
 const radarCanvas = document.querySelector("#radar");
 const radarCtx = radarCanvas?.getContext("2d");
 const radarContact = document.querySelector("#radar-contact");
+const realClock = document.querySelector("#real-clock");
+const realDate = document.querySelector("#real-date");
+const analogCanvas = document.querySelector("#analog-clock");
+const analogCtx = analogCanvas?.getContext("2d");
+let lastClockSecond = -1;
 const RADAR_RANGE = 250;
 const logList = document.querySelector("#log-list");
 const logState = document.querySelector("#log-state");
@@ -108,6 +113,23 @@ function draw(){
   ctx.restore();
   if(state==="paused"){ctx.fillStyle="#050510bb";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("PAUSED",W/2,H/2);}
 }
+function drawClocks(){
+  const now=new Date();
+  if(realClock&&now.getSeconds()!==lastClockSecond){
+    lastClockSecond=now.getSeconds();
+    realClock.textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(v=>String(v).padStart(2,"0")).join(":");
+    if(realDate)realDate.textContent=now.getFullYear()+"/"+String(now.getMonth()+1).padStart(2,"0")+"/"+String(now.getDate()).padStart(2,"0");
+  }
+  if(!analogCtx||!analogCanvas)return;
+  const c=analogCtx,cx=60,cy=60,r=49;
+  c.clearRect(0,0,120,120);c.fillStyle="#0a1020";c.beginPath();c.arc(cx,cy,r+8,0,Math.PI*2);c.fill();
+  c.strokeStyle="#53658d";c.lineWidth=1.5;c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();
+  for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2,major=i%5===0,inner=r-(major?8:4);c.strokeStyle=major?"#a99bcf":"#454765";c.lineWidth=major?1.5:1;c.beginPath();c.moveTo(cx+Math.cos(a)*inner,cy+Math.sin(a)*inner);c.lineTo(cx+Math.cos(a)*(r-1),cy+Math.sin(a)*(r-1));c.stroke();}
+  const sec=now.getSeconds(),min=now.getMinutes()+sec/60,hr=(now.getHours()%12)+min/60;
+  const hand=(value,length,width,color)=>{const a=value*Math.PI/30-Math.PI/2;c.strokeStyle=color;c.lineWidth=width;c.lineCap="round";c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(a)*length,cy+Math.sin(a)*length);c.stroke();};
+  hand(hr*5,25,3,"#d8c9ff");hand(min,35,2,"#8cecff");hand(sec,39,1,"#ff79d9");
+  c.fillStyle="#75f3ff";c.beginPath();c.arc(cx,cy,3,0,Math.PI*2);c.fill();
+}
 function drawRadar(){
   if(!radarCtx||!radarCanvas)return;
   const c=radarCtx, w=radarCanvas.width, h=radarCanvas.height, cx=w/2, cy=h/2, radius=76;
@@ -132,7 +154,7 @@ function drawRadar(){
 function frame(now){
   const dt=Math.min((now-lastTime)/1000||0,0.033);lastTime=now;
   if(state==="playing")update(dt);
-  draw();drawRadar();requestAnimationFrame(frame);
+  draw();drawRadar();drawClocks();requestAnimationFrame(frame);
 }
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="p"){if(state==="playing")state="paused";else if(state==="paused")state="playing";}});
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
