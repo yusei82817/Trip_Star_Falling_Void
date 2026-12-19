@@ -143,3 +143,43 @@ body{display:block;min-height:100svh;padding:28px 24px;overflow-x:auto}
 @media(max-width:1100px){.clock-deck{grid-template-columns:minmax(0,1fr) 110px;gap:8px}.analog-clock-wrap{padding-left:7px}#analog-clock{width:88px;height:88px}}
 @media(max-width:850px){.clock-deck{grid-template-columns:minmax(0,1fr) 126px}#analog-clock{width:100px;height:100px}}
 @media(prefers-reduced-motion:reduce){.stream-track{animation:none}}
+
+/* Six independent auxiliary widgets around the central arcade cabinet */
+.arcade-stage{width:max-content;grid-template-columns:250px 600px 320px 210px;grid-template-rows:auto auto auto;grid-template-areas:"w1 game radar w5" "w2 game radar w5" "w3 w4 w6 w5";gap:18px 22px;align-items:stretch}
+.arcade-stage .cabinet{grid-area:game;width:600px}
+.arcade-stage>.radar-panel{grid-area:radar;width:320px;min-height:410px}
+.arcade-stage>.combat-log{grid-area:w2;width:250px;min-height:360px;max-height:520px}
+.widget{min-width:0;padding:14px;border:1px solid #51466f;background:linear-gradient(155deg,#171528,#090912 78%);box-shadow:0 0 0 3px #090912,0 0 24px #6552bd20,inset 0 0 22px #0009;position:relative;overflow:hidden}
+.widget:before{content:"";position:absolute;top:5px;left:5px;width:17px;height:17px;border-top:1px solid #ff71d9;border-left:1px solid #ff71d9;pointer-events:none}
+.widget-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:2px 1px 10px;border-bottom:1px solid #393454;color:#c9b9ee;font-size:8px;letter-spacing:.12em}
+.widget-head b{color:#75e9bf;font-size:7px;font-weight:400}
+.widget-kicker{margin:12px 0 4px;color:#81779f;font-size:8px;letter-spacing:.15em}
+.widget h2{margin:3px 0 8px;color:#e7ddff;font-size:17px;letter-spacing:.08em}
+.widget-copy{color:#9b93b7;font-size:9px;line-height:1.7;margin:5px 0 12px}
+.widget-meter{height:5px;background:#25213b;border:1px solid #393454;overflow:hidden}
+.widget-meter i{display:block;height:100%;background:linear-gradient(90deg,#6beaff,#c16bff);box-shadow:0 0 9px #6beaff88}
+.widget-foot{display:flex;justify-content:space-between;gap:5px;margin-top:12px;padding-top:8px;border-top:1px solid #302b49;color:#70698e;font-size:7px;letter-spacing:.1em}
+.widget-one{grid-area:w1;min-height:160px}
+.widget-three{grid-area:w3;min-height:175px}
+.threat-number{font-size:34px;color:#ff8acb;text-shadow:0 0 14px #ff71d966;margin:13px 0 0;font-variant-numeric:tabular-nums}
+.threat-bars{display:flex;align-items:end;gap:4px;height:28px;margin-top:8px}
+.threat-bars i{flex:1;height:25%;background:#745fa8;opacity:.8}
+.threat-bars i:nth-child(3n){height:90%;background:#e66acb}.threat-bars i:nth-child(3n+1){height:45%}.threat-bars i:nth-child(3n+2){height:65%}
+.widget-four{grid-area:w4;min-height:145px;display:flex;flex-direction:column;gap:9px}
+.weapon-readout{display:flex;justify-content:space-between;align-items:center;color:#8b82a8;font-size:8px;letter-spacing:.12em}
+.weapon-readout strong{font-size:18px;color:#8cecff;font-variant-numeric:tabular-nums}
+.widget-six{grid-area:w6;min-height:145px}
+.record-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:13px}
+.record-grid div{min-width:0;display:flex;flex-direction:column;gap:7px;padding:8px 5px;background:#ffffff06;border:1px solid #302b49}
+.record-grid span{color:#81779f;font-size:7px;letter-spacing:.1em}
+.record-grid strong{color:#a9f7ff;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.widget-five{grid-area:w5;min-height:100%;display:flex;flex-direction:column}
+.telemetry-vertical{display:flex;flex-direction:column;gap:0;margin-top:8px}
+.telemetry-vertical div{display:flex;flex-direction:column;gap:7px;padding:13px 4px;border-bottom:1px solid #302b49}
+.telemetry-vertical span{font-size:7px;color:#81779f;letter-spacing:.1em}
+.telemetry-vertical strong{font-size:17px;color:#8cecff;font-variant-numeric:tabular-nums}
+.telemetry-vertical-note{margin-top:auto;padding-top:18px;color:#75e9bf;font-size:8px;line-height:1.8;letter-spacing:.1em}
+@media(max-width:1500px){.arcade-stage{grid-template-columns:220px 560px 290px 185px;gap:14px}.arcade-stage .cabinet{width:560px}.arcade-stage>.radar-panel{width:290px}.arcade-stage>.combat-log{width:220px}}
+@media(max-width:1250px){.arcade-stage{grid-template-columns:220px minmax(480px,600px) 290px;grid-template-areas:"w1 game radar" "w2 game radar" "w3 w4 w6" "w5 w5 w5"}.arcade-stage .cabinet{width:100%}.widget-five{min-height:0}.telemetry-vertical{display:grid;grid-template-columns:repeat(5,1fr)}.telemetry-vertical div{padding:10px 5px}.telemetry-vertical-note{margin-top:8px}}
+@media(max-width:850px){.arcade-stage{width:min(100%,600px);display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"game game" "w1 w2" "w3 w4" "radar radar" "w5 w5" "w6 w6";gap:12px}.arcade-stage .cabinet{grid-area:game;width:100%}.arcade-stage>.radar-panel{grid-area:radar;width:100%;min-height:0}.arcade-stage>.combat-log{grid-area:w2;width:100%;min-height:220px;max-height:300px}.widget-one{grid-area:w1}.widget-three{grid-area:w3}.widget-four{grid-area:w4}.widget-six{grid-area:w6}.widget-five{grid-area:w5}.telemetry-vertical{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.arcade-stage{grid-template-columns:1fr;grid-template-areas:"game" "w1" "w2" "w3" "w4" "radar" "w5" "w6"}.record-grid{grid-template-columns:repeat(3,1fr)}}
