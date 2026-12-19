@@ -1,0 +1,12 @@
+:root{color-scheme:dark;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#05050d;color:#e9e8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:18px;background:radial-gradient(ellipse at 50% 20%,#19143b 0,#090914 48%,#030308 100%)}
+.cabinet{width:min(100%,560px);padding:18px;border:1px solid #39345f;background:#0b0b18;box-shadow:0 0 45px #4b2b8930, inset 0 0 24px #000;border-radius:8px}
+header{text-align:center;margin-bottom:14px}.eyebrow{font-size:10px;letter-spacing:.28em;color:#ff5bd6}h1{font-size:clamp(20px,5vw,30px);letter-spacing:.08em;margin:7px 0;color:#f5f2ff}h1 i{font-style:normal;color:#8c78ff}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px;background:#141326;border:1px solid #302b50;font-size:11px;color:#a9a4c8}.hud b{display:block;color:#fff;font-size:15px;margin-top:3px}
+.screen-wrap{position:relative;width:100%;border:2px solid #514a79;background:#03030a;overflow:hidden;line-height:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:3/4;image-rendering:pixelated;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#050510d9;line-height:1.5}
+.overlay.hidden{display:none}.overlay h2{font-size:clamp(27px,7vw,42px);line-height:1.12;letter-spacing:.08em;color:#fff;text-shadow:3px 3px #873baf;margin:12px 0}.overlay p{color:#bcb6d9;font-size:13px}
+button{margin:18px 0 14px;padding:12px 28px;border:1px solid #ff65d8;background:#271332;color:#fff;font:700 14px inherit;letter-spacing:.15em;cursor:pointer;box-shadow:0 0 18px #f45bd755}button:active{transform:translateY(2px);background:#51204f}
+.overlay small{font-size:9px;line-height:1.8;color:#77738f}footer{display:flex;justify-content:space-between;gap:8px;margin-top:12px;color:#68627f;font-size:9px;letter-spacing:.12em}
+@media(max-width:420px){body{padding:8px}.cabinet{padding:10px}.hud{font-size:9px}.hud b{font-size:13px}}
