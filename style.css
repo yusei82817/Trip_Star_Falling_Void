@@ -241,3 +241,32 @@ body{display:block;min-height:100svh;padding:28px 24px;overflow-x:auto}
 @media(max-width:1250px){.arcade-stage{grid-template-areas:"w1 game radar" "w2 game radar" "w3 w4 w6" "w5 w5 w5" "w7 w7 w8"}}
 @media(max-width:850px){.arcade-stage{display:grid;flex-direction:initial;grid-template-columns:1fr 1fr;grid-template-areas:"game game" "w1 w2" "w3 w4" "radar radar" "w5 w5" "w6 w6" "w7 w8"}}
 @media(max-width:480px){.arcade-stage{grid-template-columns:1fr;grid-template-areas:"game" "w1" "w2" "w3" "w4" "radar" "w5" "w6" "w7" "w8"}}
+
+/* 09-10: permission-based local weather and shareable QR */
+.widget-nine{grid-area:w9;min-height:220px;display:flex;flex-direction:column;gap:10px}
+.widget-ten{grid-area:w10;min-height:220px;display:flex;flex-direction:column;gap:10px}
+.weather-location{margin:2px 0 0;color:#8b82a8;font-size:8px;letter-spacing:.1em}
+.weather-main{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weather-main strong{font-size:32px;color:#a9f7ff;text-shadow:0 0 12px #56dfff66;font-variant-numeric:tabular-nums}
+.weather-main span{font-size:10px;color:#d6d0f2;text-align:right}
+.weather-details{display:flex;justify-content:space-between;gap:8px;color:#81779f;font-size:8px}
+.weather-details b{color:#d6d0f2;font-size:10px;font-variant-numeric:tabular-nums}
+.widget-action{appearance:none;border:1px solid #8b6bc1;background:#241b3d;color:#eee5ff;padding:9px 10px;font:600 9px ui-monospace,monospace;letter-spacing:.05em;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+.widget-action:hover{background:#382451;border-color:#d77bd5}
+.widget-action:disabled{opacity:.45;cursor:wait}
+.widget-action.secondary{background:#111020;border-color:#51466f}
+.widget-note{margin:0;color:#81779f;font-size:8px;line-height:1.5}
+.qr-content{display:flex;align-items:center;gap:12px;min-width:0}
+.qr-frame{width:112px;height:112px;flex:none;display:grid;place-items:center;padding:5px;background:#f8f7ff;border:1px solid #8c7bb4;box-shadow:0 0 16px #8c7bb422}
+.qr-frame img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.qr-frame img[hidden],.qr-frame span[hidden]{display:none}
+.qr-frame span{color:#4a4262;font:700 12px/1.5 ui-monospace,monospace;text-align:center}
+.qr-meta{display:flex;flex-direction:column;gap:7px;min-width:0}
+.qr-meta span{color:#81779f;font-size:7px;letter-spacing:.1em}
+.qr-meta strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9f7ff;font-size:9px}
+.qr-meta #qr-note{font-size:8px;line-height:1.5;letter-spacing:0;color:#b7aecf}
+.qr-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.arcade-stage{grid-template-areas:"w1 game radar w5" "w2 game radar w5" "w3 w4 w6 w5" "w7 w7 w8 w8" "w9 w9 w10 w10"}
+@media(max-width:1250px){.arcade-stage{grid-template-areas:"w1 game radar" "w2 game radar" "w3 w4 w6" "w5 w5 w5" "w7 w7 w8" "w9 w9 w10"}}
+@media(max-width:850px){.arcade-stage{grid-template-areas:"game game" "w1 w2" "w3 w4" "radar radar" "w5 w5" "w6 w6" "w7 w8" "w9 w10"}}
+@media(max-width:480px){.arcade-stage{grid-template-areas:"game" "w1" "w2" "w3" "w4" "radar" "w5" "w6" "w7" "w8" "w9" "w10"}.qr-content{justify-content:flex-start}}
