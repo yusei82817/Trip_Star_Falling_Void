@@ -35,6 +35,13 @@ const storageEls = {state:document.querySelector("#storage-state"),used:document
 const inputEls = {state:document.querySelector("#input-state"),last:document.querySelector("#input-last"),touch:document.querySelector("#input-touch"),pointer:document.querySelector("#input-pointer"),orientation:document.querySelector("#input-orientation")};
 const weatherEls = {state:document.querySelector("#weather-state"),location:document.querySelector("#weather-location"),temp:document.querySelector("#weather-temp"),description:document.querySelector("#weather-description"),feels:document.querySelector("#weather-feels"),humidity:document.querySelector("#weather-humidity"),wind:document.querySelector("#weather-wind"),rain:document.querySelector("#weather-rain"),button:document.querySelector("#weather-locate"),note:document.querySelector("#weather-note"),updated:document.querySelector("#weather-updated")};
 const qrEls = {state:document.querySelector("#qr-state"),image:document.querySelector("#share-qr"),placeholder:document.querySelector("#qr-placeholder"),url:document.querySelector("#share-url"),note:document.querySelector("#qr-note"),generate:document.querySelector("#qr-generate"),copyUrl:document.querySelector("#qr-copy-url"),copyImage:document.querySelector("#qr-copy-image")};
+const ipEls={state:document.querySelector("#ip-state"),address:document.querySelector("#public-ip"),version:document.querySelector("#ip-version"),button:document.querySelector("#ip-fetch"),note:document.querySelector("#ip-note"),updated:document.querySelector("#ip-updated")};
+const issEls={state:document.querySelector("#iss-state"),lat:document.querySelector("#iss-lat"),lon:document.querySelector("#iss-lon"),alt:document.querySelector("#iss-alt"),velocity:document.querySelector("#iss-velocity"),time:document.querySelector("#iss-time")};
+const itunesEls={state:document.querySelector("#itunes-state"),query:document.querySelector("#itunes-query"),button:document.querySelector("#itunes-search"),results:document.querySelector("#itunes-results"),count:document.querySelector("#itunes-count")};
+const marineEls={state:document.querySelector("#marine-state"),wave:document.querySelector("#marine-wave"),period:document.querySelector("#marine-period"),direction:document.querySelector("#marine-direction"),temp:document.querySelector("#marine-temp"),swell:document.querySelector("#marine-swell"),button:document.querySelector("#marine-locate"),note:document.querySelector("#marine-note"),updated:document.querySelector("#marine-updated")};
+const airEls={state:document.querySelector("#air-state"),aqi:document.querySelector("#air-aqi"),pm25:document.querySelector("#air-pm25"),pm10:document.querySelector("#air-pm10"),ozone:document.querySelector("#air-ozone"),no2:document.querySelector("#air-no2"),button:document.querySelector("#air-locate"),note:document.querySelector("#air-note"),updated:document.querySelector("#air-updated")};
+const quakeEls={state:document.querySelector("#quake-state"),count:document.querySelector("#quake-count"),list:document.querySelector("#quake-list"),updated:document.querySelector("#quake-updated")};
+
 let currentQrUrl="";
 
 let lastInputType="NONE";
@@ -236,6 +243,47 @@ function noteInput(type){
  lastInputType=type;
  updateInputWidget();
 }
+async function fetchPublicIp(){
+ ipEls.state.textContent="CONNECTING";ipEls.button.disabled=true;
+ try{const r=await fetch("https://api.ipify.org?format=json");if(!r.ok)throw Error("IP API");const d=await r.json();const ip=String(d.ip||"");if(!ip)throw Error("No IP");ipEls.address.textContent=ip;ipEls.version.textContent=ip.includes(":")?"IPv6":"IPv4";ipEls.state.textContent="ONLINE";ipEls.updated.textContent="UPDATED "+new Date().toLocaleTimeString();ipEls.note.textContent="公開IPアドレスです。画面共有やスクリーンショットで公開しないよう注意。";}
+ catch(e){ipEls.state.textContent="ERROR";ipEls.note.textContent="IPアドレスを取得できませんでした。";}finally{ipEls.button.disabled=false;}
+}
+async function fetchIss(){
+ try{const r=await fetch("https://api.wheretheiss.at/v1/satellites/25544");if(!r.ok)throw Error("ISS API");const d=await r.json();issEls.lat.textContent=Number(d.latitude).toFixed(3)+"°";issEls.lon.textContent=Number(d.longitude).toFixed(3)+"°";issEls.alt.textContent=Number(d.altitude).toFixed(1)+" km";issEls.velocity.textContent=Math.round(d.velocity).toLocaleString()+" km/h";issEls.time.textContent="TELEMETRY "+new Date(d.timestamp*1000).toLocaleTimeString();issEls.state.textContent="TRACKING";}
+ catch(e){issEls.state.textContent="OFFLINE";issEls.time.textContent="ISS APIへ接続できません。";}
+}
+function requestEnvironmentalData(kind){
+ const button=kind==="marine"?marineEls.button:airEls.button,els=kind==="marine"?marineEls:airEls;
+ if(!navigator.geolocation){els.state.textContent="NO GEO API";els.note.textContent="位置情報に非対応のブラウザです。";return;}
+ button.disabled=true;els.state.textContent="LOCATION...";
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  const lat=pos.coords.latitude,lon=pos.coords.longitude;els.state.textContent="FETCHING";
+  const vars=kind==="marine"?"wave_height,wave_period,wave_direction,sea_surface_temperature,swell_wave_height":"us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide";
+  const base=kind==="marine"?"https://marine-api.open-meteo.com/v1/marine":"https://air-quality-api.open-meteo.com/v1/air-quality";
+  try{const r=await fetch(base+"?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&current="+encodeURIComponent(vars)+"&timezone=auto");if(!r.ok)throw Error("Open-Meteo API");const d=await r.json(),v=d.current||{};
+   const fmt=(x,n=1)=>Number.isFinite(Number(x))?Number(x).toFixed(n):"--";
+   if(kind==="marine"){marineEls.wave.textContent=fmt(v.wave_height)+" m";marineEls.period.textContent=fmt(v.wave_period)+" s";marineEls.direction.textContent=fmt(v.wave_direction,0)+"°";marineEls.temp.textContent=fmt(v.sea_surface_temperature)+"°C";marineEls.swell.textContent=fmt(v.swell_wave_height)+" m";marineEls.note.textContent="海洋モデルの推定値。陸地付近ではデータがない場合があります。";marineEls.updated.textContent=v.time||"UPDATED";marineEls.state.textContent=Number.isFinite(v.wave_height)?"LIVE":"NO MARINE DATA";}
+   else{airEls.aqi.textContent=fmt(v.us_aqi,0);airEls.pm25.textContent=fmt(v.pm2_5)+" μg/m³";airEls.pm10.textContent=fmt(v.pm10)+" μg/m³";airEls.ozone.textContent=fmt(v.ozone)+" μg/m³";airEls.no2.textContent=fmt(v.nitrogen_dioxide)+" μg/m³";airEls.note.textContent="大気質モデルの推定値。測定局の実測値ではありません。";airEls.updated.textContent=v.time||"UPDATED";airEls.state.textContent=Number.isFinite(v.us_aqi)?"LIVE":"NO DATA";}
+  }catch(e){els.state.textContent="ERROR";els.note.textContent="データを取得できませんでした。地点・通信状況を確認してください。";}
+  finally{button.disabled=false;}
+ },err=>{els.state.textContent=err.code===1?"DENIED":"GEO ERROR";els.note.textContent=err.code===1?"位置情報が許可されませんでした。":"現在地を取得できませんでした。";button.disabled=false;},{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+}
+async function searchItunes(){
+ const term=itunesEls.query.value.trim();if(!term){itunesEls.state.textContent="ENTER QUERY";return;}
+ itunesEls.state.textContent="SEARCHING";itunesEls.button.disabled=true;itunesEls.results.textContent="検索中...";
+ try{const r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(term)+"&entity=song&limit=5&country=JP");if(!r.ok)throw Error("iTunes API");const d=await r.json();itunesEls.results.replaceChildren();itunesEls.count.textContent=(d.resultCount||0)+" RESULTS";
+  for(const t of d.results||[]){const a=document.createElement("a");a.className="itunes-result";a.href=t.trackViewUrl||"#";a.target="_blank";a.rel="noopener noreferrer";const img=document.createElement("img");img.src=t.artworkUrl60||"";img.alt="";img.loading="lazy";const box=document.createElement("span");box.className="itunes-track";const title=document.createElement("b");title.textContent=t.trackName||"Unknown Track";const artist=document.createElement("small");artist.textContent=(t.artistName||"Unknown Artist")+" · "+(t.collectionName||"");box.append(title,artist);a.append(img,box);itunesEls.results.append(a);}
+  if(!d.resultCount)itunesEls.results.textContent="該当する楽曲がありません。";itunesEls.state.textContent="COMPLETE";
+ }catch(e){itunesEls.state.textContent="ERROR";itunesEls.results.textContent="検索APIに接続できませんでした。";}finally{itunesEls.button.disabled=false;}
+}
+async function fetchEarthquakes(){
+ quakeEls.state.textContent="FETCHING";
+ try{const r=await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson");if(!r.ok)throw Error("USGS API");const d=await r.json();const events=(d.features||[]).filter(x=>Number(x.properties?.mag)>=2.5).sort((a,b)=>b.properties.time-a.properties.time);quakeEls.count.textContent=String(events.length);quakeEls.list.replaceChildren();
+  for(const e of events.slice(0,5)){const li=document.createElement("li");li.className="quake-entry";const mag=document.createElement("b");mag.className="quake-mag";mag.textContent="M"+Number(e.properties.mag).toFixed(1);const details=document.createElement("span");details.className="quake-place";const place=document.createElement("strong");place.textContent=e.properties.place||"Location unavailable";const time=document.createElement("small");time.textContent=new Date(e.properties.time).toLocaleTimeString();details.append(place,time);li.append(mag,details);quakeEls.list.append(li);}
+  if(!events.length){const li=document.createElement("li");li.className="widget-note";li.textContent="過去24時間にM2.5以上の記録はありません。";quakeEls.list.append(li);}
+  quakeEls.state.textContent="LIVE FEED";quakeEls.updated.textContent="UPDATED "+new Date().toLocaleTimeString();
+ }catch(e){quakeEls.state.textContent="ERROR";quakeEls.list.textContent="USGSデータを取得できませんでした。";}
+}
 function weatherText(code){
  const labels={0:"快晴",1:"晴れ",2:"一部くもり",3:"くもり",45:"霧",48:"着氷性の霧",51:"弱い霧雨",53:"霧雨",55:"強い霧雨",56:"弱い着氷性の霧雨",57:"強い着氷性の霧雨",61:"弱い雨",63:"雨",65:"強い雨",66:"弱い着氷性の雨",67:"強い着氷性の雨",71:"弱い雪",73:"雪",75:"強い雪",77:"霧雪",80:"弱いにわか雨",81:"にわか雨",82:"強いにわか雨",85:"弱いにわか雪",86:"強いにわか雪",95:"雷雨",96:"ひょうを伴う雷雨",99:"強いひょうを伴う雷雨"};
  return labels[code]||"不明な天候";
@@ -349,6 +397,14 @@ ui.button.addEventListener("click",()=>reset());
 player=new Player(W/2,H-82);
 initBattery();updateNetwork();updateStorage();updateInputWidget();
 weatherEls.button?.addEventListener("click",requestLocalWeather);
+ipEls.button?.addEventListener("click",fetchPublicIp);
+marineEls.button?.addEventListener("click",()=>requestEnvironmentalData("marine"));
+airEls.button?.addEventListener("click",()=>requestEnvironmentalData("air"));
+fetchIss();fetchEarthquakes();
+itunesEls.button?.addEventListener("click",searchItunes);
+itunesEls.query?.addEventListener("keydown",e=>{if(e.key==="Enter")searchItunes();});
+setInterval(fetchIss,15000);setInterval(fetchEarthquakes,60000);
+
 qrEls.generate?.addEventListener("click",generateShareQr);
 qrEls.copyUrl?.addEventListener("click",copyShareUrl);
 qrEls.copyImage?.addEventListener("click",copyQrImage);
