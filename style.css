@@ -183,3 +183,27 @@ body{display:block;min-height:100svh;padding:28px 24px;overflow-x:auto}
 @media(max-width:1250px){.arcade-stage{grid-template-columns:220px minmax(480px,600px) 290px;grid-template-areas:"w1 game radar" "w2 game radar" "w3 w4 w6" "w5 w5 w5"}.arcade-stage .cabinet{width:100%}.widget-five{min-height:0}.telemetry-vertical{display:grid;grid-template-columns:repeat(5,1fr)}.telemetry-vertical div{padding:10px 5px}.telemetry-vertical-note{margin-top:8px}}
 @media(max-width:850px){.arcade-stage{width:min(100%,600px);display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"game game" "w1 w2" "w3 w4" "radar radar" "w5 w5" "w6 w6";gap:12px}.arcade-stage .cabinet{grid-area:game;width:100%}.arcade-stage>.radar-panel{grid-area:radar;width:100%;min-height:0}.arcade-stage>.combat-log{grid-area:w2;width:100%;min-height:220px;max-height:300px}.widget-one{grid-area:w1}.widget-three{grid-area:w3}.widget-four{grid-area:w4}.widget-six{grid-area:w6}.widget-five{grid-area:w5}.telemetry-vertical{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.arcade-stage{grid-template-columns:1fr;grid-template-areas:"game" "w1" "w2" "w3" "w4" "radar" "w5" "w6"}.record-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* Actual browser/device telemetry widgets */
+.battery-main,.network-main{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 10px}
+.battery-main strong{font-size:30px;color:#a9f7ff;text-shadow:0 0 12px #56dfff66;font-variant-numeric:tabular-nums}
+.battery-main span,.network-main span{font-size:7px;color:#8b82a8;letter-spacing:.1em;text-align:right}
+.battery-shell{height:13px;padding:2px;border:1px solid #6b6384;background:#080812;position:relative}
+.battery-shell:after{content:"";position:absolute;right:-4px;top:3px;width:3px;height:5px;background:#8e85aa}
+.battery-shell i{display:block;width:0;height:100%;background:linear-gradient(90deg,#5de8c1,#8cecff);box-shadow:0 0 9px #65efb777;transition:width .3s}
+.battery-shell i[data-level="low"]{background:#ff668c;box-shadow:0 0 9px #ff668c88}
+.battery-shell i[data-level="mid"]{background:#ffc36b;box-shadow:0 0 9px #ffc36b88}
+.battery-details{display:flex;justify-content:space-between;margin-top:10px;color:#81779f;font-size:7px;letter-spacing:.08em}
+.battery-details b{color:#c9c0e7;font-variant-numeric:tabular-nums}
+.network-main strong{font-size:26px;color:#8cecff;letter-spacing:.04em}
+.network-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.network-grid div,.device-readout{display:flex;flex-direction:column;gap:6px;padding:8px;background:#ffffff06;border:1px solid #302b49;min-width:0}
+.network-grid span,.device-readout span{font-size:7px;color:#81779f;letter-spacing:.1em}
+.network-grid b{font-size:13px;color:#d6d0f2;font-variant-numeric:tabular-nums}
+.widget-four{gap:7px}
+.device-readout{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 6px}
+.device-readout strong{font-size:11px;color:#a9f7ff;font-variant-numeric:tabular-nums;text-align:right}
+.widget-five .telemetry-vertical strong{font-size:16px}
+.widget-five .telemetry-vertical div{padding:11px 4px}
+.widget-six .record-grid strong{font-size:11px}
+@media(max-width:850px){.widget-one,.widget-three,.widget-four,.widget-six{min-height:0}}
