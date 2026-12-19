@@ -41,3 +41,29 @@ button span{font-size:9px;color:#ff9ce5}button i{font-size:7px;font-style:normal
 footer{display:flex;justify-content:space-between;gap:8px;margin-top:10px;color:#77708f;font-size:8px;letter-spacing:.12em}footer b{color:#bd75ca;font-weight:400}
 @media(max-width:480px){body{padding:9px 6px}.cabinet{padding:11px}.masthead{grid-template-columns:35px 1fr auto;gap:8px}.brand-mark{width:31px;height:31px}.brand-mark span{inset:6px}.brand-mark i{left:12px;top:12px}.brand-mark b{left:14px;top:1px;height:27px}.brand-copy p{font-size:7px}.system-state{font-size:8px}.telemetry>div:not(.telemetry-bars){padding:0 7px}.telemetry b{font-size:8px}.hud{gap:4px}.hud-cell{padding:7px 6px}.hud-label{font-size:7px}.hud-label i{display:none}.control-strip{gap:8px}.control-note{font-size:7px}footer{font-size:7px}}
 @media(max-width:360px){.telemetry-bars{display:none}.system-state small{display:none}.control-strip{gap:5px}.control-strip small{font-size:7px}}
+
+/* Two-column arcade cockpit layout */
+.play-layout{display:grid;grid-template-columns:minmax(0,480px) minmax(190px,1fr);gap:12px;align-items:stretch;margin-top:10px}
+.game-column{min-width:0}
+.game-column .screen-heading{margin-top:0}
+.status-column{min-width:0;display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid #494064;background:linear-gradient(155deg,#171528,#090912 78%);box-shadow:inset 0 0 22px #0009;position:relative;overflow:hidden}
+.status-column:before{content:"";position:absolute;top:0;left:0;width:44px;height:2px;background:var(--pink);box-shadow:0 0 12px var(--pink)}
+.sidebar-heading{display:flex;align-items:center;gap:7px;padding:2px 2px 9px;border-bottom:1px solid #39304f;color:#c9b9ee;font-size:9px;letter-spacing:.14em}
+.sidebar-heading small{margin-left:auto;color:#756b96;font-size:7px}
+.status-column .telemetry{display:grid;grid-template-columns:1fr 1fr;gap:10px 4px;padding:10px 4px}
+.status-column .telemetry>div:not(.telemetry-bars){padding:0 5px;border-right:0}
+.status-column .telemetry>div:nth-child(2){border-left:1px solid #38304f}
+.status-column .telemetry-bars{grid-column:1/-1;margin:0;height:15px}
+.status-column .hud{grid-template-columns:1fr 1fr;gap:7px;margin:0}
+.status-column .hud-cell{min-height:72px;padding:10px 8px}
+.status-column .hud-label{font-size:8px;flex-wrap:wrap}
+.status-column .hud-label i{font-size:7px}
+.status-column .hud-cell>b{font-size:19px}
+.status-column .control-strip{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px 8px;padding:12px 2px;border-top:1px solid #39304f;border-bottom:1px solid #39304f}
+.status-column .control-strip>div{flex-wrap:wrap}
+.status-column .control-note{width:100%;margin:3px 0 0}
+.sidebar-readout{display:flex;flex-direction:column;gap:6px;padding:10px 7px;background:#0b0b16;border:1px solid #302b49}
+.sidebar-readout span,.sidebar-readout i{font-size:7px;color:#746c91;letter-spacing:.13em;font-style:normal}
+.sidebar-readout b{font-size:9px;color:#75e9bf;letter-spacing:.1em}
+@media(max-width:700px){.play-layout{grid-template-columns:minmax(0,1fr) minmax(155px,36%);gap:8px}.status-column{padding:8px;gap:7px}.status-column .hud-cell{min-height:64px;padding:8px 6px}.status-column .hud-label i{display:none}.status-column .telemetry{gap:8px 2px}.status-column .telemetry b{font-size:8px}}
+@media(max-width:520px){.play-layout{grid-template-columns:1fr}.status-column{display:grid;grid-template-columns:1fr;gap:8px}.status-column .hud{grid-template-columns:repeat(4,minmax(0,1fr))}.status-column .hud-cell{min-height:60px}.status-column .hud-label{font-size:7px}.status-column .hud-cell>b{font-size:15px}.status-column .control-strip{margin-top:0}.sidebar-readout{display:none}}
