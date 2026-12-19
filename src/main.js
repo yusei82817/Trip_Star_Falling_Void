@@ -73,10 +73,12 @@ function update(dt){
 }
 function draw(){
   ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
-  ctx.fillStyle="#070716";ctx.fillRect(0,0,W,H);
-  for(const s of stars){ctx.fillStyle=s.s>2?"#7772a8":"#34314f";ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s>2?2:1,s.s>2?2:1);}
-  // Distant grid gives the stage a subtle retro depth cue.
-  ctx.strokeStyle="#17152d";ctx.lineWidth=1;for(let y=0;y<H;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#09091d");bg.addColorStop(.55,"#10112c");bg.addColorStop(1,"#080817");ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  for(const n of nebulae){ctx.globalAlpha=.18;ctx.fillStyle=n.c;const y=(n.y+elapsed*7)%H;ctx.fillRect(n.x,y,n.w,n.h);ctx.fillRect(n.x+8,y+5,n.w-12,n.h+5);}ctx.globalAlpha=1;
+  for(const s of stars){ctx.globalAlpha=.55+.45*Math.sin(s.tw);ctx.fillStyle=s.s>2?"#b9b2ff":"#6873a9";ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s,s.s);}ctx.globalAlpha=1;
+  ctx.fillStyle="#ffffff08";for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1);
+  ctx.fillStyle="#252044";ctx.fillRect(5,0,2,H);ctx.fillRect(W-7,0,2,H);ctx.fillStyle="#7165a8";for(let y=18;y<H;y+=48){ctx.fillRect(5,y,2,8);ctx.fillRect(W-7,y,2,8);}
+  ctx.strokeStyle="#28234a";ctx.lineWidth=1;for(let y=0;y<H;y+=80){ctx.beginPath();ctx.moveTo(10,y);ctx.lineTo(W-10,y);ctx.stroke();}
   for(const p of particles)p.draw(ctx);
   for(const b of shots)b.draw(ctx);for(const b of bullets)b.draw(ctx);
   for(const e of enemies)e.draw(ctx);
