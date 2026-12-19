@@ -14,6 +14,19 @@ let lastClockSecond = -1;
 const RADAR_RANGE = 250;
 const logList = document.querySelector("#log-list");
 const logState = document.querySelector("#log-state");
+const widgetThreat = document.querySelector("#threat-count");
+const widgetThreatState = document.querySelector("#threat-state");
+const widgetPower = document.querySelector("#widget-power");
+const widgetStock = document.querySelector("#widget-stock");
+const powerMeter = document.querySelector("#power-meter");
+const recordTime = document.querySelector("#record-time");
+const recordKills = document.querySelector("#record-kills");
+const recordScore = document.querySelector("#record-score");
+const flightX = document.querySelector("#flight-x");
+const flightY = document.querySelector("#flight-y");
+const flightSpeed = document.querySelector("#flight-speed");
+const flightHostiles = document.querySelector("#flight-hostiles");
+const flightTime = document.querySelector("#flight-time");
 
 const W = canvas.width, H = canvas.height;
 const ui = {
@@ -29,7 +42,7 @@ const ui = {
 const keys = new Set();
 let state = "title", player, enemies = [], bullets = [], shots = [], particles = [];
 let score = 0, highScore = Number(localStorage.getItem("tsfv-high") || 0);
-let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, bossSpawned = false, lastTime = 0;
+let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, bossSpawned = false, lastTime = 0, destroyedCount = 0;
 let stars = Array.from({length:105},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:i%9===0?3:1,v:18+Math.random()*65,tw:Math.random()*6}));
 const nebulae=Array.from({length:12},(_,i)=>({x:(i*83+31)%W,y:i*61+20,w:28+(i%4)*13,h:8+(i%3)*5,c:i%2?"#39205d":"#123b58"}));
 ui.high.textContent = String(highScore).padStart(6,"0");
@@ -50,7 +63,7 @@ function addLog(message,type="system"){
 
 function reset(){
   player = new Player(W/2,H-82); enemies=[]; bullets=[]; shots=[]; particles=[];
-  score=0;elapsed=0;spawnClock=.7;fireClock=0;shake=0;boss=null;bossSpawned=false;
+  score=0;elapsed=0;spawnClock=.7;fireClock=0;shake=0;boss=null;bossSpawned=false;destroyedCount=0;
   state="playing";ui.overlay.classList.add("hidden");if(logState)logState.textContent="ACTIVE";if(logList)logList.replaceChildren();addLog("出撃シーケンス開始。パイロットリンク確立。","success");updateHud();
 }
 function updateHud(){
@@ -93,7 +106,7 @@ function update(dt){
   bullets=bullets.filter(b=>b.life>0&&b.y>-25&&b.y<H+25&&b.x>-25&&b.x<W+25);
   shots=shots.filter(b=>b.life>0&&b.y>-20);
   particles=particles.filter(p=>p.life>0);
-  for(const b of shots)for(const e of enemies){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.radius+5){b.life=0;e.hp--;if(e.hp<=0){addLog(e.type==="boss"?"敵大型機を撃墜！見事な戦果だ！":"1機撃墜を確認した！よくやったぞ！",e.type==="boss"?"boss":"success");score+=e.type==="boss"?5000:e.type==="elite"?500:150;burst(e.x,e.y,e.type==="boss"?"#ff5bd6":"#ffbd68",e.type==="boss"?45:14);if(e===boss){boss=null;player.power=Math.min(3,player.power+1);ui.copy.textContent="BOSS CLEARED";addLog("大型敵機を撃破。火力レベル上昇。","success");}updateHud();}break;}}
+  for(const b of shots)for(const e of enemies){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.radius+5){b.life=0;e.hp--;if(e.hp<=0){destroyedCount++;addLog(e.type==="boss"?"敵大型機を撃墜！見事な戦果だ！":"1機撃墜を確認した！よくやったぞ！",e.type==="boss"?"boss":"success");score+=e.type==="boss"?5000:e.type==="elite"?500:150;burst(e.x,e.y,e.type==="boss"?"#ff5bd6":"#ffbd68",e.type==="boss"?45:14);if(e===boss){boss=null;player.power=Math.min(3,player.power+1);ui.copy.textContent="BOSS CLEARED";addLog("大型敵機を撃破。火力レベル上昇。","success");}updateHud();}break;}}
   for(const b of bullets){if(b.life>0&&Math.hypot(b.x-player.x,b.y-player.y)<b.radius+player.hitRadius)damagePlayer();}
   enemies=enemies.filter(e=>e.hp>0&&e.y<H+70);
   if(shake>0)shake=Math.max(0,shake-35*dt);
@@ -151,10 +164,27 @@ function drawRadar(){
   c.strokeStyle="#5c75a0";c.lineWidth=1;c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
   if(radarContact)radarContact.textContent="CONTACTS "+String(contacts).padStart(2,"0");
 }
+function updateWidgets(){
+  const clock=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(Math.floor(elapsed%60)).padStart(2,"0");
+  const hostiles=enemies.filter(e=>e.hp>0).length;
+  if(widgetThreat)widgetThreat.textContent=String(hostiles).padStart(2,"0");
+  if(widgetThreatState)widgetThreatState.textContent=hostiles>8?"HIGH ALERT":hostiles>0?"CONTACT":"CLEAR";
+  if(widgetPower)widgetPower.textContent=String(player?.power??1).padStart(2,"0");
+  if(widgetStock)widgetStock.textContent=String(player?.lives??3).padStart(2,"0");
+  if(powerMeter)powerMeter.style.width=((player?.power??1)/3*100)+"%";
+  if(recordTime)recordTime.textContent=clock;
+  if(recordKills)recordKills.textContent=String(destroyedCount).padStart(3,"0");
+  if(recordScore)recordScore.textContent=String(score).padStart(6,"0");
+  if(flightX)flightX.textContent=player?String(Math.round(player.x)).padStart(3,"0"):"---";
+  if(flightY)flightY.textContent=player?String(Math.round(player.y)).padStart(3,"0"):"---";
+  if(flightSpeed)flightSpeed.textContent=state==="playing"?"ACTIVE":"0.0";
+  if(flightHostiles)flightHostiles.textContent=String(hostiles).padStart(2,"0");
+  if(flightTime)flightTime.textContent=clock;
+}
 function frame(now){
   const dt=Math.min((now-lastTime)/1000||0,0.033);lastTime=now;
   if(state==="playing")update(dt);
-  draw();drawRadar();drawClocks();requestAnimationFrame(frame);
+  draw();drawRadar();drawClocks();updateWidgets();requestAnimationFrame(frame);
 }
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="p"){if(state==="playing")state="paused";else if(state==="paused")state="playing";}});
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
