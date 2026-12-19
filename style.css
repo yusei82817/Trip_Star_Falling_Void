@@ -98,3 +98,30 @@ body{display:block;min-height:100svh;padding:28px 24px;overflow-x:auto}
 .arcade-stage>.radar-panel .radar-footer{font-size:9px;padding:8px 3px 0;border-top:1px solid #393454}
 @media(max-width:1100px){.arcade-stage{grid-template-columns:minmax(480px,600px) 320px;gap:18px}.arcade-stage .cabinet{width:100%}.arcade-stage>.radar-panel{width:320px;min-height:340px}.arcade-stage>.radar-panel #radar{width:min(100%,250px)}}
 @media(max-width:850px){body{padding:12px}.arcade-stage{width:min(100%,600px);display:flex;flex-direction:column;align-items:stretch;gap:14px}.arcade-stage .cabinet{width:100%}.arcade-stage>.radar-panel{width:100%;min-height:0;max-width:none}.arcade-stage>.radar-panel #radar{width:min(100%,280px)}}
+
+/* Independent combat log occupying the left-side negative space */
+.arcade-stage{grid-template-columns:320px 600px 410px;gap:28px;align-items:center}
+.arcade-stage .cabinet{grid-column:2;grid-row:1}
+.arcade-stage>.radar-panel{grid-column:3;grid-row:1}
+.combat-log{grid-column:1;grid-row:1;width:320px;min-height:410px;max-height:560px;display:flex;flex-direction:column;align-self:center;gap:0;padding:17px 15px;border:1px solid #554a7c;background:linear-gradient(155deg,#171528 0%,#0d0d19 65%,#090912 100%);box-shadow:0 0 0 4px #090912,0 0 0 5px #292344,0 0 42px #6552bd22,inset 0 0 28px #000b;position:relative;overflow:hidden}
+.combat-log:before{content:"";position:absolute;top:6px;left:6px;width:24px;height:24px;border-top:1px solid #ff71d9;border-left:1px solid #ff71d9;pointer-events:none}
+.combat-log:after{content:"";position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-right:1px solid #8e79d7;border-bottom:1px solid #8e79d7;pointer-events:none}
+.log-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 12px;border-bottom:1px solid #393454;color:#d8c9ff;font-size:10px;letter-spacing:.13em}
+.log-heading span{display:flex;align-items:center;gap:7px}.log-heading .live-dot{width:5px;height:5px}
+.log-heading b{font-size:7px;font-weight:400;color:#756b96}
+.log-status{display:flex;justify-content:space-between;padding:11px 3px 8px;font-size:8px;letter-spacing:.12em;color:#70698e}
+.log-status b{color:#75e9bf;font-weight:500}
+.log-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;overflow:auto;scrollbar-width:thin;scrollbar-color:#554a7c #0b0b14;flex:1}
+.log-entry{display:grid;grid-template-columns:42px 1fr;gap:7px;padding:8px 7px;border-left:2px solid #5c527d;background:#ffffff05;color:#c5bfdc;font-size:10px;line-height:1.55;animation:log-in .22s ease-out}
+.log-entry time{font-size:8px;color:#777091;font-variant-numeric:tabular-nums;padding-top:2px}
+.log-entry.warning{border-left-color:#ffb46b;color:#ffd5a8;background:#ffb46b0b}
+.log-entry.damage{border-left-color:#ff5d9e;color:#ff9cbd;background:#ff5d9e12}
+.log-entry.system{border-left-color:#75e9bf;color:#a9e8d0}
+.log-entry.boss{border-left-color:#d17cff;color:#e5b7ff;background:#d17cff0d}
+.log-entry.success{border-left-color:#75f3ff;color:#a9f7ff}
+.log-footer{display:flex;justify-content:space-between;gap:5px;padding:11px 2px 1px;margin-top:10px;border-top:1px solid #393454;font-size:7px;letter-spacing:.12em;color:#70698e}
+.log-footer b{color:#8e79d7;font-weight:400}
+@keyframes log-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1400px){.arcade-stage{grid-template-columns:260px minmax(480px,600px) 320px;gap:18px}.combat-log{width:260px;min-height:360px;padding:13px 11px}.arcade-stage .cabinet{width:100%}.arcade-stage>.radar-panel{width:320px;min-height:340px}}
+@media(max-width:1100px){.arcade-stage{grid-template-columns:240px minmax(480px,600px);gap:18px}.combat-log{grid-column:1;grid-row:1;width:240px;min-height:360px}.arcade-stage .cabinet{grid-column:2;grid-row:1}.arcade-stage>.radar-panel{grid-column:2;grid-row:2;width:100%;min-height:0}}
+@media(max-width:850px){.arcade-stage{width:min(100%,600px);display:flex;flex-direction:column;align-items:stretch;gap:14px}.combat-log{order:2;width:100%;min-height:220px;max-height:300px}.arcade-stage .cabinet{order:1;width:100%}.arcade-stage>.radar-panel{order:3;width:100%;min-height:0}}
