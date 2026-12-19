@@ -10,6 +10,14 @@
 </head>
 <body>
   <div class="arcade-stage">
+  <section class="combat-log" aria-label="戦闘ログ" aria-live="polite">
+    <div class="log-heading"><span><i class="live-dot"></i> COMBAT LOG</span><b>EVENT STREAM</b></div>
+    <div class="log-status"><span>TACTICAL FEED</span><b id="log-state">STANDBY</b></div>
+    <ol id="log-list" class="log-list">
+      <li class="log-entry system"><time>00:00</time><span>戦闘ログを初期化しました。</span></li>
+    </ol>
+    <div class="log-footer"><span>SECURE CHANNEL</span><b>LINK // 003-C</b></div>
+  </section>
   <main class="cabinet">
     <header class="masthead">
       <div class="brand-mark" aria-hidden="true"><span></span><i></i><b></b></div>
