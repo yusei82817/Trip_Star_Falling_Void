@@ -26,7 +26,13 @@ const flightX = document.querySelector("#flight-x");
 const flightY = document.querySelector("#flight-y");
 const flightSpeed = document.querySelector("#flight-speed");
 const flightHostiles = document.querySelector("#flight-hostiles");
-const flightTime = document.querySelector("#flight-time");
+const batteryEls = {state:document.querySelector("#battery-state"),level:document.querySelector("#battery-level"),charging:document.querySelector("#battery-charging"),time:document.querySelector("#battery-time"),fill:document.querySelector("#battery-fill"),support:document.querySelector("#battery-support")};
+const networkEls = {state:document.querySelector("#network-state"),type:document.querySelector("#network-type"),online:document.querySelector("#network-online"),downlink:document.querySelector("#network-downlink"),rtt:document.querySelector("#network-rtt"),api:document.querySelector("#network-api")};
+const deviceEls = {screen:document.querySelector("#device-screen"),dpr:document.querySelector("#device-dpr"),cores:document.querySelector("#device-cores"),memory:document.querySelector("#device-memory")};
+const renderEls = {state:document.querySelector("#render-state"),fps:document.querySelector("#render-fps"),frame:document.querySelector("#render-frame"),viewport:document.querySelector("#render-viewport"),dpr:document.querySelector("#render-dpr"),page:document.querySelector("#render-page")};
+const sessionEls = {uptime:document.querySelector("#session-uptime"),heap:document.querySelector("#session-heap"),visible:document.querySelector("#session-visible")};
+const pageStartedAt=performance.now();
+let batteryManager=null,measuredFps=0,measuredFrameMs=0,fpsFrames=0,fpsWindowStart=0,lastWidgetPaint=0;
 
 const W = canvas.width, H = canvas.height;
 const ui = {
@@ -164,27 +170,63 @@ function drawRadar(){
   c.strokeStyle="#5c75a0";c.lineWidth=1;c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
   if(radarContact)radarContact.textContent="CONTACTS "+String(contacts).padStart(2,"0");
 }
-function updateWidgets(){
-  const clock=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(Math.floor(elapsed%60)).padStart(2,"0");
-  const hostiles=enemies.filter(e=>e.hp>0).length;
-  if(widgetThreat)widgetThreat.textContent=String(hostiles).padStart(2,"0");
-  if(widgetThreatState)widgetThreatState.textContent=hostiles>8?"HIGH ALERT":hostiles>0?"CONTACT":"CLEAR";
-  if(widgetPower)widgetPower.textContent=String(player?.power??1).padStart(2,"0");
-  if(widgetStock)widgetStock.textContent=String(player?.lives??3).padStart(2,"0");
-  if(powerMeter)powerMeter.style.width=((player?.power??1)/3*100)+"%";
-  if(recordTime)recordTime.textContent=clock;
-  if(recordKills)recordKills.textContent=String(destroyedCount).padStart(3,"0");
-  if(recordScore)recordScore.textContent=String(score).padStart(6,"0");
-  if(flightX)flightX.textContent=player?String(Math.round(player.x)).padStart(3,"0"):"---";
-  if(flightY)flightY.textContent=player?String(Math.round(player.y)).padStart(3,"0"):"---";
-  if(flightSpeed)flightSpeed.textContent=state==="playing"?"ACTIVE":"0.0";
-  if(flightHostiles)flightHostiles.textContent=String(hostiles).padStart(2,"0");
-  if(flightTime)flightTime.textContent=clock;
+function formatDuration(seconds){
+ if(!Number.isFinite(seconds)||seconds<0)return "--";
+ const total=Math.round(seconds),h=Math.floor(total/3600),m=Math.floor(total%3600/60);
+ return h>0?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0")+":"+String(total%60).padStart(2,"0");
 }
+function updateBattery(){
+ if(!batteryEls.level)return;
+ if(!batteryManager){batteryEls.state.textContent="UNAVAILABLE";batteryEls.level.textContent="N/A";batteryEls.charging.textContent="BATTERY API NOT SUPPORTED";batteryEls.time.textContent="--";batteryEls.support.textContent="NO API";batteryEls.fill.style.width="0%";return;}
+ const pct=Math.round(batteryManager.level*100);
+ batteryEls.state.textContent=batteryManager.charging?"CHARGING":pct<=15?"LOW POWER":"ON BATTERY";
+ batteryEls.level.textContent=pct+"%";
+ batteryEls.charging.textContent=batteryManager.charging?"EXTERNAL POWER CONNECTED":"DISCHARGING";
+ const remaining=batteryManager.charging?batteryManager.chargingTime:batteryManager.dischargingTime;
+ batteryEls.time.textContent=Number.isFinite(remaining)?formatDuration(remaining):"--";
+ batteryEls.fill.style.width=pct+"%";batteryEls.fill.dataset.level=pct<=15?"low":pct<=35?"mid":"normal";batteryEls.support.textContent="SUPPORTED";
+}
+async function initBattery(){
+ if(!navigator.getBattery){updateBattery();return;}
+ try{batteryManager=await navigator.getBattery();for(const event of ["levelchange","chargingchange","chargingtimechange","dischargingtimechange"])batteryManager.addEventListener(event,updateBattery);updateBattery();}
+ catch(error){batteryManager=null;updateBattery();if(batteryEls.support)batteryEls.support.textContent="BLOCKED";}
+}
+function getConnection(){return navigator.connection||navigator.mozConnection||navigator.webkitConnection||null;}
+function updateNetwork(){
+ const online=navigator.onLine,connection=getConnection();
+ if(networkEls.state)networkEls.state.textContent=online?"ONLINE":"OFFLINE";
+ if(networkEls.online)networkEls.online.textContent=online?"NETWORK AVAILABLE":"NO NETWORK";
+ if(networkEls.type)networkEls.type.textContent=connection?.effectiveType?.toUpperCase()||"UNKNOWN";
+ if(networkEls.downlink)networkEls.downlink.textContent=Number.isFinite(connection?.downlink)?connection.downlink+" Mbps":"N/A";
+ if(networkEls.rtt)networkEls.rtt.textContent=Number.isFinite(connection?.rtt)?connection.rtt+" ms":"N/A";
+ if(networkEls.api)networkEls.api.textContent=connection?"API ACTIVE":"BASIC STATUS";
+}
+function updateWidgets(now=performance.now()){
+ if(now-lastWidgetPaint<400)return;lastWidgetPaint=now;
+ const viewport=window.innerWidth+" × "+window.innerHeight,dpr=window.devicePixelRatio||1;
+ if(deviceEls.screen)deviceEls.screen.textContent=screen.width+" × "+screen.height;
+ if(deviceEls.dpr)deviceEls.dpr.textContent=dpr.toFixed(2)+"x";
+ if(deviceEls.cores)deviceEls.cores.textContent=navigator.hardwareConcurrency?String(navigator.hardwareConcurrency):"N/A";
+ if(deviceEls.memory)deviceEls.memory.textContent=navigator.deviceMemory?navigator.deviceMemory+" GB":"N/A";
+ if(renderEls.fps)renderEls.fps.textContent=measuredFps?measuredFps+" FPS":"-- FPS";
+ if(renderEls.frame)renderEls.frame.textContent=measuredFrameMs?measuredFrameMs.toFixed(1)+" ms":"-- ms";
+ if(renderEls.viewport)renderEls.viewport.textContent=viewport;
+ if(renderEls.dpr)renderEls.dpr.textContent=dpr.toFixed(2)+"x";
+ if(renderEls.page)renderEls.page.textContent=document.hidden?"HIDDEN":"VISIBLE";
+ if(renderEls.state)renderEls.state.textContent=measuredFps>=50?"STABLE":measuredFps>=30?"BUSY":"LOW FPS";
+ if(sessionEls.uptime)sessionEls.uptime.textContent=formatDuration((now-pageStartedAt)/1000);
+ const heap=performance.memory?.usedJSHeapSize;
+ if(sessionEls.heap)sessionEls.heap.textContent=Number.isFinite(heap)?(heap/1048576).toFixed(1)+" MB":"N/A";
+ if(sessionEls.visible)sessionEls.visible.textContent=document.hidden?"HIDDEN":"VISIBLE";
+}
+
 function frame(now){
-  const dt=Math.min((now-lastTime)/1000||0,0.033);lastTime=now;
-  if(state==="playing")update(dt);
-  draw();drawRadar();drawClocks();updateWidgets();requestAnimationFrame(frame);
+ const rawDelta=lastTime?now-lastTime:0,dt=Math.min(rawDelta/1000||0,0.033);lastTime=now;
+ if(rawDelta>0&&rawDelta<250){fpsFrames++;measuredFrameMs=rawDelta;}
+ if(!fpsWindowStart)fpsWindowStart=now;
+ if(now-fpsWindowStart>=1000){measuredFps=Math.round(fpsFrames*1000/(now-fpsWindowStart));fpsFrames=0;fpsWindowStart=now;}
+ if(state==="playing")update(dt);
+ draw();drawRadar();drawClocks();updateWidgets(now);requestAnimationFrame(frame);
 }
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="p"){if(state==="playing")state="paused";else if(state==="paused")state="playing";}});
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
@@ -192,4 +234,10 @@ canvas.addEventListener("pointermove",e=>{if(!player||state!=="playing")return;c
 canvas.addEventListener("pointerdown",()=>{if(state==="playing")keys.add(" ");});
 canvas.addEventListener("pointerup",()=>keys.delete(" "));
 ui.button.addEventListener("click",()=>reset());
-player=new Player(W/2,H-82);requestAnimationFrame(frame);
+player=new Player(W/2,H-82);
+initBattery();updateNetwork();
+window.addEventListener("online",updateNetwork);window.addEventListener("offline",updateNetwork);
+const connection=getConnection();connection?.addEventListener?.("change",updateNetwork);
+document.addEventListener("visibilitychange",()=>updateWidgets(performance.now()+500));
+window.addEventListener("resize",()=>updateWidgets(performance.now()+500));
+requestAnimationFrame(frame);
