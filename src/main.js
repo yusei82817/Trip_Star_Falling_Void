@@ -261,7 +261,7 @@ function requestEnvironmentalData(kind){
   const vars=kind==="marine"?"wave_height,wave_period,wave_direction,sea_surface_temperature,swell_wave_height":"us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide";
   const base=kind==="marine"?"https://marine-api.open-meteo.com/v1/marine":"https://air-quality-api.open-meteo.com/v1/air-quality";
   try{const r=await fetch(base+"?latitude="+encodeURIComponent(lat)+"&longitude="+encodeURIComponent(lon)+"&current="+encodeURIComponent(vars)+"&timezone=auto");if(!r.ok)throw Error("Open-Meteo API");const d=await r.json(),v=d.current||{};
-   const fmt=(x,n=1)=>Number.isFinite(Number(x))?Number(x).toFixed(n):"--";
+   const fmt=(x,n=1)=>x!==null&&x!==undefined&&x!==""&&Number.isFinite(Number(x))?Number(x).toFixed(n):"--";
    if(kind==="marine"){marineEls.wave.textContent=fmt(v.wave_height)+" m";marineEls.period.textContent=fmt(v.wave_period)+" s";marineEls.direction.textContent=fmt(v.wave_direction,0)+"°";marineEls.temp.textContent=fmt(v.sea_surface_temperature)+"°C";marineEls.swell.textContent=fmt(v.swell_wave_height)+" m";marineEls.note.textContent="海洋モデルの推定値。陸地付近ではデータがない場合があります。";marineEls.updated.textContent=v.time||"UPDATED";marineEls.state.textContent=Number.isFinite(v.wave_height)?"LIVE":"NO MARINE DATA";}
    else{airEls.aqi.textContent=fmt(v.us_aqi,0);airEls.pm25.textContent=fmt(v.pm2_5)+" μg/m³";airEls.pm10.textContent=fmt(v.pm10)+" μg/m³";airEls.ozone.textContent=fmt(v.ozone)+" μg/m³";airEls.no2.textContent=fmt(v.nitrogen_dioxide)+" μg/m³";airEls.note.textContent="大気質モデルの推定値。測定局の実測値ではありません。";airEls.updated.textContent=v.time||"UPDATED";airEls.state.textContent=Number.isFinite(v.us_aqi)?"LIVE":"NO DATA";}
   }catch(e){els.state.textContent="ERROR";els.note.textContent="データを取得できませんでした。地点・通信状況を確認してください。";}
