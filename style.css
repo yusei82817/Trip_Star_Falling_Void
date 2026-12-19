@@ -67,3 +67,19 @@ footer{display:flex;justify-content:space-between;gap:8px;margin-top:10px;color:
 .sidebar-readout b{font-size:9px;color:#75e9bf;letter-spacing:.1em}
 @media(max-width:700px){.play-layout{grid-template-columns:minmax(0,1fr) minmax(155px,36%);gap:8px}.status-column{padding:8px;gap:7px}.status-column .hud-cell{min-height:64px;padding:8px 6px}.status-column .hud-label i{display:none}.status-column .telemetry{gap:8px 2px}.status-column .telemetry b{font-size:8px}}
 @media(max-width:520px){.play-layout{grid-template-columns:1fr}.status-column{display:grid;grid-template-columns:1fr;gap:8px}.status-column .hud{grid-template-columns:repeat(4,minmax(0,1fr))}.status-column .hud-cell{min-height:60px}.status-column .hud-label{font-size:7px}.status-column .hud-cell>b{font-size:15px}.status-column .control-strip{margin-top:0}.sidebar-readout{display:none}}
+
+/* Player-centered proximity radar */
+.radar-panel{display:flex;flex-direction:column;gap:7px;padding:10px 8px;border:1px solid #393454;background:radial-gradient(circle at 50% 48%,#151a31,#090b17 72%);box-shadow:inset 0 0 18px #000b}
+.radar-heading,.radar-footer{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:7px;letter-spacing:.12em;color:#a99bcf}
+.radar-heading span{display:flex;align-items:center;gap:6px;color:#d8c9ff}
+.radar-heading .live-dot{width:5px;height:5px}
+.radar-heading b,.radar-footer{font-weight:400;color:#70698e}
+#radar{display:block;width:min(100%,180px);height:auto;aspect-ratio:1;align-self:center;border:1px solid #403b65;border-radius:50%;background:#080d1a;box-shadow:0 0 18px #4c8de322,inset 0 0 15px #000}
+.radar-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;font-size:7px;color:#8880a7;letter-spacing:.07em}
+.radar-legend span{display:flex;align-items:center;gap:4px}
+.radar-legend i{display:inline-block;width:6px;height:6px;border-radius:50%}
+.radar-player{background:#75f3ff;box-shadow:0 0 6px #75f3ff}
+.radar-enemy{background:#ff65d5;box-shadow:0 0 6px #ff65d5}
+.radar-shot{background:#ffb46b;box-shadow:0 0 6px #ffb46b}
+.radar-footer b{color:#8cecff;font-weight:600}
+@media(max-width:520px){.radar-panel{max-width:260px;width:100%;justify-self:center}.radar-panel #radar{width:min(100%,180px)}}
