@@ -239,5 +239,5 @@ body{display:block;min-height:100svh;padding:28px 24px;overflow-x:auto}
 .storage-details b,.input-details strong{font-size:10px;color:#d6d0f2;font-variant-numeric:tabular-nums;text-align:right}
 .arcade-stage{grid-template-areas:"w1 game radar w5" "w2 game radar w5" "w3 w4 w6 w5" "w7 w7 w8 w8"}
 @media(max-width:1250px){.arcade-stage{grid-template-areas:"w1 game radar" "w2 game radar" "w3 w4 w6" "w5 w5 w5" "w7 w7 w8"}}
-@media(max-width:850px){.arcade-stage{grid-template-areas:"game game" "w1 w2" "w3 w4" "radar radar" "w5 w5" "w6 w6" "w7 w8"}}
-@media(max-width:480px){.arcade-stage{grid-template-areas:"game" "w1" "w2" "w3" "w4" "radar" "w5" "w6" "w7" "w8"}}
+@media(max-width:850px){.arcade-stage{display:grid;flex-direction:initial;grid-template-columns:1fr 1fr;grid-template-areas:"game game" "w1 w2" "w3 w4" "radar radar" "w5 w5" "w6 w6" "w7 w8"}}
+@media(max-width:480px){.arcade-stage{grid-template-columns:1fr;grid-template-areas:"game" "w1" "w2" "w3" "w4" "radar" "w5" "w6" "w7" "w8"}}
