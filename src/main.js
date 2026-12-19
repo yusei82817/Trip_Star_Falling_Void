@@ -18,7 +18,7 @@ const keys = new Set();
 let state = "title", player, enemies = [], bullets = [], shots = [], particles = [];
 let score = 0, highScore = Number(localStorage.getItem("tsfv-high") || 0);
 let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, bossSpawned = false, lastTime = 0;
-let stars = Array.from({length:85},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+1,v:Math.random()*45+25}));
+let stars = Array.from({length:105},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:i%9===0?3:1,v:18+Math.random()*65,tw:Math.random()*6}));\nconst nebulae=Array.from({length:12},(_,i)=>({x:(i*83+31)%W,y:i*61+20,w:28+(i%4)*13,h:8+(i%3)*5,c:i%2?"#39205d":"#123b58"}));
 ui.high.textContent = String(highScore).padStart(6,"0");
 
 function reset(){
@@ -53,13 +53,13 @@ function damagePlayer(){
 }
 function update(dt){
   elapsed+=dt;
-  for(const s of stars){s.y+=s.v*dt;if(s.y>H){s.y=0;s.x=Math.random()*W;}}
+  for(const s of stars){s.y+=s.v*dt;if(s.y>H){s.y=0;s.x=Math.random()*W;}s.tw+=dt*2;}
   player.update(dt,keys);
-  fireClock-=dt;if((keys.has("z")||keys.has(" ")||keys.has("enter")||true)&&fireClock<=0){firePlayer();fireClock=.115;}
+  fireClock-=dt;if(fireClock<=0){firePlayer();fireClock=.115;}
   spawnClock-=dt;
   if(!bossSpawned&&elapsed>43){bossSpawned=true;boss=new Enemy(W/2,-90,"boss",elapsed);enemies.push(boss);}
   if(!boss&&spawnClock<=0){spawnWave();spawnClock=Math.max(.42,1.05-elapsed*.009)+Math.random()*.28;}
-  for(const e of enemies)e.update(dt,player,bullets,elapsed);
+  for(const e of enemies)e.update(dt,player,bullets);
   for(const b of bullets)b.update(dt);
   for(const b of shots)b.update(dt);
   for(const p of particles)p.update(dt);
