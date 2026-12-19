@@ -33,6 +33,10 @@ const renderEls = {state:document.querySelector("#render-state"),fps:document.qu
 const sessionEls = {uptime:document.querySelector("#session-uptime"),heap:document.querySelector("#session-heap"),visible:document.querySelector("#session-visible")};
 const storageEls = {state:document.querySelector("#storage-state"),used:document.querySelector("#storage-used"),fill:document.querySelector("#storage-fill"),quota:document.querySelector("#storage-quota"),persisted:document.querySelector("#storage-persisted"),api:document.querySelector("#storage-api")};
 const inputEls = {state:document.querySelector("#input-state"),last:document.querySelector("#input-last"),touch:document.querySelector("#input-touch"),pointer:document.querySelector("#input-pointer"),orientation:document.querySelector("#input-orientation")};
+const weatherEls = {state:document.querySelector("#weather-state"),location:document.querySelector("#weather-location"),temp:document.querySelector("#weather-temp"),description:document.querySelector("#weather-description"),feels:document.querySelector("#weather-feels"),humidity:document.querySelector("#weather-humidity"),wind:document.querySelector("#weather-wind"),rain:document.querySelector("#weather-rain"),button:document.querySelector("#weather-locate"),note:document.querySelector("#weather-note"),updated:document.querySelector("#weather-updated")};
+const qrEls = {state:document.querySelector("#qr-state"),image:document.querySelector("#share-qr"),placeholder:document.querySelector("#qr-placeholder"),url:document.querySelector("#share-url"),note:document.querySelector("#qr-note"),generate:document.querySelector("#qr-generate"),copyUrl:document.querySelector("#qr-copy-url"),copyImage:document.querySelector("#qr-copy-image")};
+let currentQrUrl="";
+
 let lastInputType="NONE";
 const pageStartedAt=performance.now();
 let batteryManager=null,measuredFps=0,measuredFrameMs=0,fpsFrames=0,fpsWindowStart=0,lastWidgetPaint=0;
@@ -232,6 +236,83 @@ function noteInput(type){
  lastInputType=type;
  updateInputWidget();
 }
+function weatherText(code){
+ const labels={0:"快晴",1:"晴れ",2:"一部くもり",3:"くもり",45:"霧",48:"着氷性の霧",51:"弱い霧雨",53:"霧雨",55:"強い霧雨",56:"弱い着氷性の霧雨",57:"強い着氷性の霧雨",61:"弱い雨",63:"雨",65:"強い雨",66:"弱い着氷性の雨",67:"強い着氷性の雨",71:"弱い雪",73:"雪",75:"強い雪",77:"霧雪",80:"弱いにわか雨",81:"にわか雨",82:"強いにわか雨",85:"弱いにわか雪",86:"強いにわか雪",95:"雷雨",96:"ひょうを伴う雷雨",99:"強いひょうを伴う雷雨"};
+ return labels[code]||"不明な天候";
+}
+function weatherError(message){
+ weatherEls.state.textContent="ERROR";
+ weatherEls.description.textContent=message;
+ weatherEls.note.textContent="位置情報の許可状態や通信環境を確認してください。";
+ weatherEls.updated.textContent="FAILED";
+ weatherEls.button.disabled=false;
+ weatherEls.button.textContent="もう一度取得";
+}
+async function loadWeather(position){
+ const {latitude,longitude}=position.coords;
+ weatherEls.state.textContent="FETCHING";
+ weatherEls.location.textContent="LOCATION ACQUIRED";
+ weatherEls.description.textContent="天気データを取得中...";
+ const endpoint="https://api.open-meteo.com/v1/forecast?latitude="+encodeURIComponent(latitude)+"&longitude="+encodeURIComponent(longitude)+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&timezone=auto";
+ try{
+  const response=await fetch(endpoint);
+  if(!response.ok)throw new Error("WEATHER API "+response.status);
+  const data=await response.json(),current=data.current;
+  if(!current)throw new Error("NO CURRENT WEATHER DATA");
+  weatherEls.temp.textContent=Math.round(current.temperature_2m)+"°C";
+  weatherEls.description.textContent=weatherText(current.weather_code);
+  weatherEls.feels.textContent=Math.round(current.apparent_temperature)+"°C";
+  weatherEls.humidity.textContent=Math.round(current.relative_humidity_2m)+"%";
+  weatherEls.wind.textContent=Math.round(current.wind_speed_10m)+" km/h";
+  weatherEls.rain.textContent=Number(current.precipitation).toFixed(1)+" mm";
+  weatherEls.state.textContent="LIVE";
+  weatherEls.note.textContent="現在地の座標は保存していません。";
+  weatherEls.updated.textContent="UPDATED "+(current.time||"NOW").slice(11,16);
+  weatherEls.button.disabled=false;
+  weatherEls.button.textContent="天気を再取得";
+ }catch(error){weatherError("天気データを取得できませんでした");}
+}
+function requestLocalWeather(){
+ if(!navigator.geolocation){weatherError("このブラウザは位置情報に非対応です");return;}
+ weatherEls.button.disabled=true;
+ weatherEls.state.textContent="REQUESTING";
+ weatherEls.description.textContent="位置情報の許可を待っています";
+ weatherEls.note.textContent="ブラウザの許可ダイアログで許可すると天気を取得します。";
+ navigator.geolocation.getCurrentPosition(loadWeather,error=>{
+  const messages={1:"位置情報の許可がありません",2:"現在地を取得できません",3:"位置情報の取得がタイムアウトしました"};
+  weatherError(messages[error.code]||"位置情報を取得できませんでした");
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+}
+function currentShareUrl(){return window.location.href;}
+function generateShareQr(){
+ currentQrUrl=currentShareUrl();
+ qrEls.url.textContent=currentQrUrl;
+ qrEls.url.title=currentQrUrl;
+ const src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&format=png&margin=8&data="+encodeURIComponent(currentQrUrl);
+ qrEls.image.src=src;
+ qrEls.image.hidden=false;
+ qrEls.placeholder.hidden=true;
+ qrEls.state.textContent="GENERATED";
+ qrEls.note.textContent="このページのURLをQRコード化しました。";
+}
+async function copyShareUrl(){
+ const value=currentShareUrl();
+ try{await navigator.clipboard.writeText(value);qrEls.note.textContent="URLをクリップボードにコピーしました。";}
+ catch(error){qrEls.note.textContent="URLをコピーできません。HTTPS環境で試してください。";}
+}
+async function copyQrImage(){
+ if(!currentQrUrl)generateShareQr();
+ try{
+  const response=await fetch(qrEls.image.src);
+  if(!response.ok)throw new Error("QR IMAGE FETCH FAILED");
+  const blob=await response.blob();
+  if(!navigator.clipboard?.write||typeof ClipboardItem==="undefined")throw new Error("IMAGE CLIPBOARD NOT SUPPORTED");
+  await navigator.clipboard.write([new ClipboardItem({[blob.type||"image/png"]:blob})]);
+  qrEls.note.textContent="QR画像をクリップボードにコピーしました。";
+ }catch(error){
+  qrEls.note.textContent="QR画像コピーは非対応です。URLコピーは利用できます。";
+ }
+}
 function updateWidgets(now=performance.now()){
  if(now-lastWidgetPaint<400)return;lastWidgetPaint=now;
  const viewport=window.innerWidth+" × "+window.innerHeight,dpr=window.devicePixelRatio||1;
@@ -267,6 +348,12 @@ canvas.addEventListener("pointerup",()=>keys.delete(" "));
 ui.button.addEventListener("click",()=>reset());
 player=new Player(W/2,H-82);
 initBattery();updateNetwork();updateStorage();updateInputWidget();
+weatherEls.button?.addEventListener("click",requestLocalWeather);
+qrEls.generate?.addEventListener("click",generateShareQr);
+qrEls.copyUrl?.addEventListener("click",copyShareUrl);
+qrEls.copyImage?.addEventListener("click",copyQrImage);
+qrEls.url.textContent=currentShareUrl();
+
 window.addEventListener("pointerdown",e=>noteInput(e.pointerType.toUpperCase()));
 window.addEventListener("keydown",()=>noteInput("KEYBOARD"));
 screen.orientation?.addEventListener?.("change",updateInputWidget);
