@@ -88,7 +88,7 @@ function update(dt){
   bullets=bullets.filter(b=>b.life>0&&b.y>-25&&b.y<H+25&&b.x>-25&&b.x<W+25);
   shots=shots.filter(b=>b.life>0&&b.y>-20);
   particles=particles.filter(p=>p.life>0);
-  for(const b of shots)for(const e of enemies){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.radius+5){b.life=0;e.hp--;if(e.hp<=0){score+=e.type==="boss"?5000:e.type==="elite"?500:150;burst(e.x,e.y,e.type==="boss"?"#ff5bd6":"#ffbd68",e.type==="boss"?45:14);if(e===boss){boss=null;player.power=Math.min(3,player.power+1);ui.copy.textContent="BOSS CLEARED";addLog("大型敵機を撃破。火力レベル上昇。","success");}updateHud();}break;}}
+  for(const b of shots)for(const e of enemies){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.radius+5){b.life=0;e.hp--;if(e.hp<=0){addLog(e.type==="boss"?"敵大型機を撃墜！見事な戦果だ！":"1機撃墜を確認した！よくやったぞ！",e.type==="boss"?"boss":"success");score+=e.type==="boss"?5000:e.type==="elite"?500:150;burst(e.x,e.y,e.type==="boss"?"#ff5bd6":"#ffbd68",e.type==="boss"?45:14);if(e===boss){boss=null;player.power=Math.min(3,player.power+1);ui.copy.textContent="BOSS CLEARED";addLog("大型敵機を撃破。火力レベル上昇。","success");}updateHud();}break;}}
   for(const b of bullets){if(b.life>0&&Math.hypot(b.x-player.x,b.y-player.y)<b.radius+player.hitRadius)damagePlayer();}
   enemies=enemies.filter(e=>e.hp>0&&e.y<H+70);
   if(shake>0)shake=Math.max(0,shake-35*dt);
