@@ -17,13 +17,13 @@ const ui = {
 const keys = new Set();
 let state = "title", player, enemies = [], bullets = [], shots = [], particles = [];
 let score = 0, highScore = Number(localStorage.getItem("tsfv-high") || 0);
-let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, lastTime = 0;
+let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, bossSpawned = false, lastTime = 0;
 let stars = Array.from({length:85},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+1,v:Math.random()*45+25}));
 ui.high.textContent = String(highScore).padStart(6,"0");
 
 function reset(){
   player = new Player(W/2,H-82); enemies=[]; bullets=[]; shots=[]; particles=[];
-  score=0;elapsed=0;spawnClock=.7;fireClock=0;shake=0;boss=null;
+  score=0;elapsed=0;spawnClock=.7;fireClock=0;shake=0;boss=null;bossSpawned=false;
   state="playing";ui.overlay.classList.add("hidden");updateHud();
 }
 function updateHud(){
@@ -57,7 +57,7 @@ function update(dt){
   player.update(dt,keys);
   fireClock-=dt;if((keys.has("z")||keys.has(" ")||keys.has("enter")||true)&&fireClock<=0){firePlayer();fireClock=.115;}
   spawnClock-=dt;
-  if(!boss&&elapsed>43){boss=new Enemy(W/2,-90,"boss",elapsed);enemies.push(boss);}
+  if(!bossSpawned&&elapsed>43){bossSpawned=true;boss=new Enemy(W/2,-90,"boss",elapsed);enemies.push(boss);}
   if(!boss&&spawnClock<=0){spawnWave();spawnClock=Math.max(.42,1.05-elapsed*.009)+Math.random()*.28;}
   for(const e of enemies)e.update(dt,player,bullets,elapsed);
   for(const b of bullets)b.update(dt);
