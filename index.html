@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="arcade-stage">
   <main class="cabinet">
     <header class="masthead">
       <div class="brand-mark" aria-hidden="true"><span></span><i></i><b></b></div>
@@ -51,17 +52,19 @@
               <div><span class="keycap wide">P</span><small>PAUSE</small></div>
               <div class="control-note"><span class="live-dot"></span> PILOT LINK STANDBY</div>
             </section>
-        <section class="radar-panel" aria-label="索敵レーダー">
-          <div class="radar-heading"><span><i class="live-dot"></i> PROXIMITY RADAR</span><b>360° SCAN</b></div>
-          <canvas id="radar" width="180" height="180" aria-label="自機を中心とした周辺索敵レーダー"></canvas>
-          <div class="radar-legend"><span><i class="radar-player"></i> PLAYER</span><span><i class="radar-enemy"></i> HOSTILE</span><span><i class="radar-shot"></i> BULLET</span></div>
-          <div class="radar-footer"><span>RANGE <b>250M</b></span><span id="radar-contact">CONTACTS 00</span></div>
-        </section>
+
         <div class="sidebar-readout"><span>FLIGHT SYSTEM</span><b>● OPERATIONAL</b><i>LINK // 001-A</i></div>
       </aside>
     </div>
     <footer><span>TSFV <b>///</b> PIXEL BULLET HELL</span><span>BUILD 0.1.0 <b>///</b> FIRST CONTACT</span><span>© VOID SYSTEMS</span></footer>
   </main>
+            <section class="radar-panel" aria-label="索敵レーダー">
+            <div class="radar-heading"><span><i class="live-dot"></i> PROXIMITY RADAR</span><b>360° SCAN</b></div>
+            <canvas id="radar" width="180" height="180" aria-label="自機を中心とした周辺索敵レーダー"></canvas>
+            <div class="radar-legend"><span><i class="radar-player"></i> PLAYER</span><span><i class="radar-enemy"></i> HOSTILE</span><span><i class="radar-shot"></i> BULLET</span></div>
+            <div class="radar-footer"><span>RANGE <b>250M</b></span><span id="radar-contact">CONTACTS 00</span></div>
+          </section>
+  </div>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>
