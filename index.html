@@ -126,6 +126,26 @@
     <div class="input-details"><span>ORIENTATION</span><strong id="input-orientation">--</strong></div>
     <footer class="widget-foot"><span>LOCAL INPUT EVENTS</span><span>NO PERMISSION</span></footer>
   </section>
+  <section class="widget widget-nine" aria-label="現在地周辺の天気">
+    <header class="widget-head"><span>09 / LOCAL WEATHER</span><b id="weather-state">STANDBY</b></header>
+    <p class="weather-location" id="weather-location">LOCATION NOT SET</p>
+    <div class="weather-main"><strong id="weather-temp">--°C</strong><span id="weather-description">WAITING FOR PERMISSION</span></div>
+    <div class="weather-details"><span>FEELS LIKE <b id="weather-feels">--°C</b></span><span>HUMIDITY <b id="weather-humidity">--%</b></span></div>
+    <div class="weather-details"><span>WIND <b id="weather-wind">-- km/h</b></span><span>PRECIP. <b id="weather-rain">-- mm</b></span></div>
+    <button class="widget-action" id="weather-locate" type="button">許可して現在地の天気を取得</button>
+    <p class="widget-note" id="weather-note">位置情報はボタン操作後に取得します。座標は保存しません。</p>
+    <footer class="widget-foot"><span>OPEN-METEO API</span><span id="weather-updated">NOT CONNECTED</span></footer>
+  </section>
+  <section class="widget widget-ten" aria-label="共有用QRコード">
+    <header class="widget-head"><span>10 / SHARE QR</span><b id="qr-state">READY</b></header>
+    <div class="qr-content">
+      <div class="qr-frame"><img id="share-qr" alt="現在のゲームURLを示すQRコード" hidden><span id="qr-placeholder">QR<br>STANDBY</span></div>
+      <div class="qr-meta"><span>PAGE ADDRESS</span><strong id="share-url">CURRENT PAGE</strong><span id="qr-note">QRコードを生成して共有できます。</span></div>
+    </div>
+    <button class="widget-action" id="qr-generate" type="button">QRコードを生成</button>
+    <div class="qr-actions"><button class="widget-action secondary" id="qr-copy-url" type="button">URLをコピー</button><button class="widget-action secondary" id="qr-copy-image" type="button">QR画像をコピー</button></div>
+    <footer class="widget-foot"><span>QR CODE API</span><span>SHARE CURRENT URL</span></footer>
+  </section>
   <section class="widget widget-five" aria-label="描画性能">
   <header class="widget-head"><span>05 / RENDER MONITOR</span><b id="render-state">MEASURING</b></header>
   <div class="telemetry-vertical">
