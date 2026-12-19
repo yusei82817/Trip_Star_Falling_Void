@@ -1,0 +1,98 @@
+import { Player, Enemy, Bullet, Particle } from "./entities.js";
+import { radialBurst, aimedFan, spiralBurst } from "./patterns.js";
+
+const canvas = document.querySelector("#game");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const ui = {
+  score: document.querySelector("#score"),
+  high: document.querySelector("#high-score"),
+  stock: document.querySelector("#stock"),
+  power: document.querySelector("#power"),
+  overlay: document.querySelector("#overlay"),
+  title: document.querySelector("#overlay-title"),
+  copy: document.querySelector("#overlay-copy"),
+  button: document.querySelector("#start-button")
+};
+const keys = new Set();
+let state = "title", player, enemies = [], bullets = [], shots = [], particles = [];
+let score = 0, highScore = Number(localStorage.getItem("tsfv-high") || 0);
+let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, lastTime = 0;
+let stars = Array.from({length:85},()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()*2+1,v:Math.random()*45+25}));
+ui.high.textContent = String(highScore).padStart(6,"0");
+
+function reset(){
+  player = new Player(W/2,H-82); enemies=[]; bullets=[]; shots=[]; particles=[];
+  score=0;elapsed=0;spawnClock=.7;fireClock=0;shake=0;boss=null;
+  state="playing";ui.overlay.classList.add("hidden");updateHud();
+}
+function updateHud(){
+  ui.score.textContent=String(score).padStart(6,"0");
+  ui.stock.textContent=String(player?.lives ?? 3).padStart(2,"0");
+  ui.power.textContent=String(player?.power ?? 1);
+}
+function burst(x,y,color="#ff70d9",n=10){
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=30+Math.random()*150;particles.push(new Particle(x,y,Math.cos(a)*v,Math.sin(a)*v,color));}
+}
+function spawnWave(){
+  const lane=45+Math.random()*(W-90), kind=Math.random();
+  if(kind<.55){for(let i=0;i<3;i++)enemies.push(new Enemy(lane+(i-1)*58,-25-i*34,"scout",elapsed));}
+  else if(kind<.82){for(let i=0;i<5;i++)enemies.push(new Enemy(35+i*102,-25,"weaver",elapsed));}
+  else enemies.push(new Enemy(lane,-30,"elite",elapsed));
+}
+function firePlayer(){
+  const spread=player.power>=3?[-12,0,12]:player.power===2?[-7,7]:[0];
+  for(const dx of spread)shots.push(new Bullet(player.x+dx,player.y-17,dx*.45,-560,5,"#7dfcff"));
+}
+function damagePlayer(){
+  if(player.invuln>0)return;
+  player.lives--;player.invuln=1.65;shake=9;burst(player.x,player.y,"#7dfcff",24);
+  bullets=bullets.filter(b=>Math.hypot(b.x-player.x,b.y-player.y)>65);
+  if(player.lives<=0){state="over";ui.title.innerHTML="SIGNAL<br>LOST";ui.copy.textContent="SCORE "+String(score).padStart(6,"0");ui.button.textContent="RETRY";ui.overlay.classList.remove("hidden");}
+  updateHud();
+}
+function update(dt){
+  elapsed+=dt;
+  for(const s of stars){s.y+=s.v*dt;if(s.y>H){s.y=0;s.x=Math.random()*W;}}
+  player.update(dt,keys);
+  fireClock-=dt;if((keys.has("z")||keys.has(" ")||keys.has("enter")||true)&&fireClock<=0){firePlayer();fireClock=.115;}
+  spawnClock-=dt;
+  if(!boss&&elapsed>43){boss=new Enemy(W/2,-90,"boss",elapsed);enemies.push(boss);}
+  if(!boss&&spawnClock<=0){spawnWave();spawnClock=Math.max(.42,1.05-elapsed*.009)+Math.random()*.28;}
+  for(const e of enemies)e.update(dt,player,bullets,elapsed);
+  for(const b of bullets)b.update(dt);
+  for(const b of shots)b.update(dt);
+  for(const p of particles)p.update(dt);
+  bullets=bullets.filter(b=>b.life>0&&b.y>-25&&b.y<H+25&&b.x>-25&&b.x<W+25);
+  shots=shots.filter(b=>b.life>0&&b.y>-20);
+  particles=particles.filter(p=>p.life>0);
+  for(const b of shots)for(const e of enemies){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.radius+5){b.life=0;e.hp--;if(e.hp<=0){score+=e.type==="boss"?5000:e.type==="elite"?500:150;burst(e.x,e.y,e.type==="boss"?"#ff5bd6":"#ffbd68",e.type==="boss"?45:14);if(e===boss){boss=null;player.power=Math.min(3,player.power+1);ui.copy.textContent="BOSS CLEARED";}updateHud();}break;}}
+  for(const b of bullets){if(b.life>0&&Math.hypot(b.x-player.x,b.y-player.y)<b.radius+player.hitRadius)damagePlayer();}
+  enemies=enemies.filter(e=>e.hp>0&&e.y<H+70);
+  if(shake>0)shake=Math.max(0,shake-35*dt);
+}
+function draw(){
+  ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+  ctx.fillStyle="#070716";ctx.fillRect(0,0,W,H);
+  for(const s of stars){ctx.fillStyle=s.s>2?"#7772a8":"#34314f";ctx.fillRect(Math.floor(s.x),Math.floor(s.y),s.s>2?2:1,s.s>2?2:1);}
+  // Distant grid gives the stage a subtle retro depth cue.
+  ctx.strokeStyle="#17152d";ctx.lineWidth=1;for(let y=0;y<H;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  for(const p of particles)p.draw(ctx);
+  for(const b of shots)b.draw(ctx);for(const b of bullets)b.draw(ctx);
+  for(const e of enemies)e.draw(ctx);
+  player.draw(ctx);
+  ctx.restore();
+  if(state==="paused"){ctx.fillStyle="#050510bb";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("PAUSED",W/2,H/2);}
+}
+function frame(now){
+  const dt=Math.min((now-lastTime)/1000||0,0.033);lastTime=now;
+  if(state==="playing")update(dt);
+  draw();requestAnimationFrame(frame);
+}
+window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="p"){if(state==="playing")state="paused";else if(state==="paused")state="playing";}});
+window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+canvas.addEventListener("pointermove",e=>{if(!player||state!=="playing")return;const r=canvas.getBoundingClientRect();player.x=Math.max(14,Math.min(W-14,(e.clientX-r.left)*W/r.width));player.y=Math.max(30,Math.min(H-25,(e.clientY-r.top)*H/r.height));});
+canvas.addEventListener("pointerdown",()=>{if(state==="playing")keys.add(" ");});
+canvas.addEventListener("pointerup",()=>keys.delete(" "));
+ui.button.addEventListener("click",()=>reset());
+player=new Player(W/2,H-82);requestAnimationFrame(frame);
