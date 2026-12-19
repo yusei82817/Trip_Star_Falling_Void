@@ -1,0 +1,2 @@
+# Trip_Star_Falling_Void
+平面レトロシューティングゲーム
