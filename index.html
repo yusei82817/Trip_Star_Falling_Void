@@ -67,10 +67,18 @@
     <footer><span>TSFV <b>///</b> PIXEL BULLET HELL</span><span>BUILD 0.1.0 <b>///</b> FIRST CONTACT</span><span>© VOID SYSTEMS</span></footer>
   </main>
             <section class="radar-panel" aria-label="索敵レーダー">
+            <div class="radar-info-stream" aria-label="リアルタイム情報">
+              <span class="stream-tag">LIVE INFO</span>
+              <div class="stream-window"><div class="stream-track"><span>TACTICAL SYSTEM ONLINE</span><i>///</i><span>SCANNING HOSTILE CONTACTS</span><i>///</i><span>FLIGHT DATA LINK ACTIVE</span><i>///</i><span>TACTICAL SYSTEM ONLINE</span><i>///</i></div></div>
+            </div>
             <div class="radar-heading"><span><i class="live-dot"></i> PROXIMITY RADAR</span><b>360° SCAN</b></div>
             <canvas id="radar" width="180" height="180" aria-label="自機を中心とした周辺索敵レーダー"></canvas>
             <div class="radar-legend"><span><i class="radar-player"></i> PLAYER</span><span><i class="radar-enemy"></i> HOSTILE</span><span><i class="radar-shot"></i> BULLET</span></div>
             <div class="radar-footer"><span>RANGE <b>250M</b></span><span id="radar-contact">CONTACTS 00</span></div>
+            <section class="clock-deck" aria-label="時刻情報">
+              <div class="digital-clock"><span class="clock-label">LOCAL / REAL TIME</span><time id="real-clock">--:--:--</time><span id="real-date">----/--/--</span></div>
+              <div class="analog-clock-wrap"><span class="clock-label">ANALOG TIME</span><canvas id="analog-clock" width="120" height="120" aria-label="アナログ時計"></canvas></div>
+            </section>
           </section>
   </div>
   <script type="module" src="src/main.js"></script>
