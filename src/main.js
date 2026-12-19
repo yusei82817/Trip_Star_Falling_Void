@@ -3,6 +3,11 @@ import { radialBurst, aimedFan, spiralBurst } from "./patterns.js";
 
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
+const radarCanvas = document.querySelector("#radar");
+const radarCtx = radarCanvas?.getContext("2d");
+const radarContact = document.querySelector("#radar-contact");
+const RADAR_RANGE = 250;
+
 const W = canvas.width, H = canvas.height;
 const ui = {
   score: document.querySelector("#score"),
@@ -87,10 +92,31 @@ function draw(){
   ctx.restore();
   if(state==="paused"){ctx.fillStyle="#050510bb";ctx.fillRect(0,0,W,H);ctx.fillStyle="#fff";ctx.font="bold 28px monospace";ctx.textAlign="center";ctx.fillText("PAUSED",W/2,H/2);}
 }
+function drawRadar(){
+  if(!radarCtx||!radarCanvas)return;
+  const c=radarCtx, w=radarCanvas.width, h=radarCanvas.height, cx=w/2, cy=h/2, radius=76;
+  c.clearRect(0,0,w,h);
+  c.fillStyle="#080d1a";c.fillRect(0,0,w,h);
+  c.save();c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.clip();
+  c.strokeStyle="#273653";c.lineWidth=1;
+  for(const r of [radius/3,radius*2/3,radius]){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();}
+  c.beginPath();c.moveTo(cx-radius,cy);c.lineTo(cx+radius,cy);c.moveTo(cx,cy-radius);c.lineTo(cx,cy+radius);c.stroke();
+  const sweep=(elapsed*1.5)%(Math.PI*2);
+  c.fillStyle="#55eaff12";c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,radius,sweep-.42,sweep);c.closePath();c.fill();
+  c.strokeStyle="#65eaff99";c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Math.cos(sweep)*radius,cy+Math.sin(sweep)*radius);c.stroke();
+  const plot=(obj,color,size)=>{const dx=(obj.x-(player?.x??W/2))/RADAR_RANGE*radius;const dy=(obj.y-(player?.y??H-82))/RADAR_RANGE*radius;if(Math.hypot(dx,dy)>radius)return false;c.fillStyle=color;c.shadowColor=color;c.shadowBlur=7;c.beginPath();c.arc(cx+dx,cy+dy,size,0,Math.PI*2);c.fill();c.shadowBlur=0;return true;};
+  let contacts=0;
+  for(const e of enemies){if(plot(e,e.type==="boss"?"#ff75dc":"#ff65a8",e.type==="boss"?4:2.7))contacts++;}
+  for(const b of bullets)plot(b,"#ffb46b",1.8);
+  c.fillStyle="#75f3ff";c.shadowColor="#75f3ff";c.shadowBlur=10;c.beginPath();c.moveTo(cx,cy-7);c.lineTo(cx-5,cy+5);c.lineTo(cx+5,cy+5);c.closePath();c.fill();c.shadowBlur=0;
+  c.restore();
+  c.strokeStyle="#5c75a0";c.lineWidth=1;c.beginPath();c.arc(cx,cy,radius,0,Math.PI*2);c.stroke();
+  if(radarContact)radarContact.textContent="CONTACTS "+String(contacts).padStart(2,"0");
+}
 function frame(now){
   const dt=Math.min((now-lastTime)/1000||0,0.033);lastTime=now;
   if(state==="playing")update(dt);
-  draw();requestAnimationFrame(frame);
+  draw();drawRadar();requestAnimationFrame(frame);
 }
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="p"){if(state==="playing")state="paused";else if(state==="paused")state="playing";}});
 window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
