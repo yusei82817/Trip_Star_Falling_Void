@@ -5,29 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#080817">
   <meta name="description" content="Trip Star Falling Void - pixel-art vertical bullet hell shooter">
-  <title>Trip_Star_Falling_Void</title>
+  <title>TRIP STAR / FALLING VOID</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="cabinet">
-    <header><span class="eyebrow">ARCADE / 001</span><h1>TRIP STAR <i>FALLING VOID</i></h1></header>
-    <section class="hud" aria-label="ゲーム情報">
-      <span>SCORE <b id="score">000000</b></span>
-      <span>HI <b id="high-score">000000</b></span>
-      <span>STOCK <b id="stock">03</b></span>
-      <span>POWER <b id="power">1</b></span>
+    <header class="masthead">
+      <div class="brand-mark" aria-hidden="true"><span></span><i></i><b></b></div>
+      <div class="brand-copy"><span class="eyebrow">DEEP SPACE ARCADE SYSTEM <b>NO.001</b></span><h1>TRIP STAR <i>FALLING VOID</i></h1><p>INTERCEPT THE UNKNOWN / SURVIVE THE VOID</p></div>
+      <div class="system-state"><span class="live-dot"></span><b>ONLINE</b><small>SYS. 01</small></div>
+    </header>
+
+    <section class="telemetry" aria-label="システム情報">
+      <div><span class="micro-label">MISSION</span><b>VOID BREAKER</b></div>
+      <div><span class="micro-label">SECTOR</span><b>07 / NEBULA</b></div>
+      <div><span class="micro-label">THREAT</span><b class="threat">EXTREME</b></div>
+      <div class="telemetry-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     </section>
+
+    <section class="hud" aria-label="ゲーム情報">
+      <div class="hud-cell score-cell"><span class="hud-label">SCORE <i>現在スコア</i></span><b id="score">000000</b><span class="hud-accent"></span></div>
+      <div class="hud-cell"><span class="hud-label">HI-SCORE <i>最高記録</i></span><b id="high-score">000000</b></div>
+      <div class="hud-cell"><span class="hud-label">STOCK <i>残機</i></span><b id="stock">03</b><span class="stock-pips"><i></i><i></i><i></i></span></div>
+      <div class="hud-cell"><span class="hud-label">POWER <i>火力レベル</i></span><b id="power">1</b></div>
+    </section>
+
+    <div class="screen-heading"><span><i></i> MAIN VIEWPORT</span><span>480 × 640 <b>60 FPS TARGET</b></span></div>
     <div class="screen-wrap">
+      <div class="screen-corner tl"></div><div class="screen-corner tr"></div><div class="screen-corner bl"></div><div class="screen-corner br"></div>
       <canvas id="game" width="480" height="640" aria-label="縦スクロール弾幕シューティングゲーム"></canvas>
       <div id="overlay" class="overlay">
-        <p class="eyebrow">EXTREME MODE</p>
+        <p class="eyebrow">EXTREME MODE / MISSION 001</p>
         <h2 id="overlay-title">THE VOID<br>IS CALLING</h2>
         <p id="overlay-copy">星の奔流を突破せよ。</p>
-        <button id="start-button">START GAME</button>
-        <small>MOVE: WASD / ARROWS　 SHOT: Z / SPACE<br>PAUSE: P</small>
+        <button id="start-button"><span>▶</span> START GAME <i>PRESS TO DEPLOY</i></button>
+        <small>MOVE <b>WASD / ARROWS</b>　 AUTO SHOT <b>ON</b><br>PAUSE <b>P</b></small>
       </div>
     </div>
-    <footer><span>PIXEL BULLET HELL</span><span>v0.1.0 / FIRST CONTACT</span></footer>
+
+    <section class="control-strip">
+      <div><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><small>MOVEMENT</small></div>
+      <div><span class="keycap wide">P</span><small>PAUSE</small></div>
+      <div class="control-note"><span class="live-dot"></span> PILOT LINK STANDBY</div>
+    </section>
+    <footer><span>TSFV <b>///</b> PIXEL BULLET HELL</span><span>BUILD 0.1.0 <b>///</b> FIRST CONTACT</span><span>© VOID SYSTEMS</span></footer>
   </main>
   <script type="module" src="src/main.js"></script>
 </body>
