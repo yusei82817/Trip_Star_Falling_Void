@@ -6,7 +6,9 @@ const ctx = canvas.getContext("2d");
 const radarCanvas = document.querySelector("#radar");
 const radarCtx = radarCanvas?.getContext("2d");
 const radarContact = document.querySelector("#radar-contact");
-const RADAR_RANGE = 250;\nconst logList = document.querySelector("#log-list");\nconst logState = document.querySelector("#log-state");
+const RADAR_RANGE = 250;
+const logList = document.querySelector("#log-list");
+const logState = document.querySelector("#log-state");
 
 const W = canvas.width, H = canvas.height;
 const ui = {
