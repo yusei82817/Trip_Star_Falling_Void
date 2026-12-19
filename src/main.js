@@ -31,6 +31,9 @@ const networkEls = {state:document.querySelector("#network-state"),type:document
 const deviceEls = {screen:document.querySelector("#device-screen"),dpr:document.querySelector("#device-dpr"),cores:document.querySelector("#device-cores"),memory:document.querySelector("#device-memory")};
 const renderEls = {state:document.querySelector("#render-state"),fps:document.querySelector("#render-fps"),frame:document.querySelector("#render-frame"),viewport:document.querySelector("#render-viewport"),dpr:document.querySelector("#render-dpr"),page:document.querySelector("#render-page")};
 const sessionEls = {uptime:document.querySelector("#session-uptime"),heap:document.querySelector("#session-heap"),visible:document.querySelector("#session-visible")};
+const storageEls = {state:document.querySelector("#storage-state"),used:document.querySelector("#storage-used"),fill:document.querySelector("#storage-fill"),quota:document.querySelector("#storage-quota"),persisted:document.querySelector("#storage-persisted"),api:document.querySelector("#storage-api")};
+const inputEls = {state:document.querySelector("#input-state"),last:document.querySelector("#input-last"),touch:document.querySelector("#input-touch"),pointer:document.querySelector("#input-pointer"),orientation:document.querySelector("#input-orientation")};
+let lastInputType="NONE";
 const pageStartedAt=performance.now();
 let batteryManager=null,measuredFps=0,measuredFrameMs=0,fpsFrames=0,fpsWindowStart=0,lastWidgetPaint=0;
 
@@ -201,6 +204,34 @@ function updateNetwork(){
  if(networkEls.rtt)networkEls.rtt.textContent=Number.isFinite(connection?.rtt)?connection.rtt+" ms":"N/A";
  if(networkEls.api)networkEls.api.textContent=connection?"API ACTIVE":"BASIC STATUS";
 }
+async function updateStorage(){
+ if(!storageEls.used)return;
+ if(!navigator.storage?.estimate){storageEls.state.textContent="UNAVAILABLE";storageEls.used.textContent="N/A";storageEls.quota.textContent="N/A";storageEls.persisted.textContent="N/A";storageEls.api.textContent="NO API";return;}
+ try{
+  const estimate=await navigator.storage.estimate();
+  const used=estimate.usage,quota=estimate.quota;
+  const mb=value=>(value/1048576).toFixed(1)+" MB";
+  storageEls.used.textContent=Number.isFinite(used)?mb(used):"N/A";
+  storageEls.quota.textContent=Number.isFinite(quota)?mb(quota):"N/A";
+  storageEls.fill.style.width=Number.isFinite(used)&&quota>0?Math.min(100,used/quota*100)+"%":"0%";
+  const persisted=await navigator.storage.persisted?.();
+  storageEls.persisted.textContent=typeof persisted==="boolean"?(persisted?"YES":"NO"):"N/A";
+  storageEls.state.textContent=Number.isFinite(used)&&quota>0?(used/quota>.85?"NEAR LIMIT":"NORMAL"):"LIMIT N/A";
+  storageEls.api.textContent="SUPPORTED";
+ }catch(error){storageEls.state.textContent="ERROR";storageEls.api.textContent="BLOCKED";}
+}
+function updateInputWidget(){
+ if(!inputEls.last)return;
+ inputEls.last.textContent=lastInputType;
+ inputEls.touch.textContent=String(navigator.maxTouchPoints??0);
+ inputEls.pointer.textContent=matchMedia("(pointer: coarse)").matches?"COARSE":matchMedia("(pointer: fine)").matches?"FINE":"UNKNOWN";
+ inputEls.orientation.textContent=screen.orientation?.type||"UNAVAILABLE";
+ inputEls.state.textContent="READY";
+}
+function noteInput(type){
+ lastInputType=type;
+ updateInputWidget();
+}
 function updateWidgets(now=performance.now()){
  if(now-lastWidgetPaint<400)return;lastWidgetPaint=now;
  const viewport=window.innerWidth+" × "+window.innerHeight,dpr=window.devicePixelRatio||1;
@@ -235,7 +266,11 @@ canvas.addEventListener("pointerdown",()=>{if(state==="playing")keys.add(" ");})
 canvas.addEventListener("pointerup",()=>keys.delete(" "));
 ui.button.addEventListener("click",()=>reset());
 player=new Player(W/2,H-82);
-initBattery();updateNetwork();
+initBattery();updateNetwork();updateStorage();updateInputWidget();
+window.addEventListener("pointerdown",e=>noteInput(e.pointerType.toUpperCase()));
+window.addEventListener("keydown",()=>noteInput("KEYBOARD"));
+screen.orientation?.addEventListener?.("change",updateInputWidget);
+setInterval(updateStorage,30000);
 window.addEventListener("online",updateNetwork);window.addEventListener("offline",updateNetwork);
 const connection=getConnection();connection?.addEventListener?.("change",updateNetwork);
 document.addEventListener("visibilitychange",()=>updateWidgets(performance.now()+500));
