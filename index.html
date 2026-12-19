@@ -79,6 +79,13 @@
     </div>
     <footer><span>TSFV <b>///</b> PIXEL BULLET HELL</span><span>BUILD 0.1.0 <b>///</b> FIRST CONTACT</span><span>© VOID SYSTEMS</span></footer>
   </main>
+  <section class="widget widget-four" aria-label="兵装システム">
+    <header class="widget-head"><span>04 / WEAPON SYSTEM</span><b>ONLINE</b></header>
+    <div class="weapon-readout"><span>POWER LEVEL</span><strong id="widget-power">01</strong></div>
+    <div class="widget-meter"><i id="power-meter" style="width:33%"></i></div>
+    <div class="weapon-readout"><span>HULL STOCK</span><strong id="widget-stock">03</strong></div>
+    <footer class="widget-foot"><span>PLAYER LOADOUT</span><span>TS-01</span></footer>
+  </section>
             <section class="radar-panel" aria-label="索敵レーダー">
             <div class="radar-info-stream" aria-label="リアルタイム情報">
               <span class="stream-tag">LIVE INFO</span>
@@ -93,6 +100,26 @@
               <div class="analog-clock-wrap"><span class="clock-label">ANALOG TIME</span><canvas id="analog-clock" width="120" height="120" aria-label="アナログ時計"></canvas></div>
             </section>
           </section>
+  <section class="widget widget-six" aria-label="ミッション統計">
+    <header class="widget-head"><span>06 / MISSION RECORD</span><b>LIVE</b></header>
+    <div class="record-grid">
+      <div><span>ELAPSED</span><strong id="record-time">00:00</strong></div>
+      <div><span>DESTROYED</span><strong id="record-kills">000</strong></div>
+      <div><span>SCORE</span><strong id="record-score">000000</strong></div>
+    </div>
+    <footer class="widget-foot"><span>COMBAT DATA</span><span>LOCAL SESSION</span></footer>
+  </section>
+  <section class="widget widget-five" aria-label="飛行テレメトリー">
+    <header class="widget-head"><span>05 / FLIGHT TELEMETRY</span><b>LIVE FEED</b></header>
+    <div class="telemetry-vertical">
+      <div><span>HULL POSITION X</span><strong id="flight-x">---</strong></div>
+      <div><span>HULL POSITION Y</span><strong id="flight-y">---</strong></div>
+      <div><span>VELOCITY</span><strong id="flight-speed">0.0</strong></div>
+      <div><span>HOSTILE COUNT</span><strong id="flight-hostiles">00</strong></div>
+      <div><span>MISSION CLOCK</span><strong id="flight-time">00:00</strong></div>
+    </div>
+    <div class="telemetry-vertical-note">FLIGHT DATA LINK<br>ENCRYPTED // STABLE</div>
+  </section>
   </div>
   <script type="module" src="src/main.js"></script>
 </body>
