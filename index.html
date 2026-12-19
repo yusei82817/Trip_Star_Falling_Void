@@ -10,13 +10,13 @@
 </head>
 <body>
   <div class="arcade-stage">
-  <section class="widget widget-one" aria-label="ミッションブリーフィング">
-    <header class="widget-head"><span>01 / MISSION BRIEF</span><b>ACTIVE</b></header>
-    <p class="widget-kicker">PRIMARY OBJECTIVE</p><h2>VOID BREAKER</h2>
-    <p class="widget-copy">敵性反応を排除し、宙域を突破せよ。</p>
-    <div class="widget-meter"><i style="width:18%"></i></div>
-    <footer class="widget-foot"><span>SECTOR 07</span><span>NEBULA</span></footer>
-  </section>
+  <section class="widget widget-one" aria-label="バッテリー状態">
+  <header class="widget-head"><span>01 / POWER STATUS</span><b id="battery-state">CHECKING</b></header>
+  <div class="battery-main"><strong id="battery-level">--%</strong><span id="battery-charging">BATTERY STATUS</span></div>
+  <div class="battery-shell"><i id="battery-fill"></i></div>
+  <div class="battery-details"><span>TIME REMAINING</span><b id="battery-time">--</b></div>
+  <footer class="widget-foot"><span>DEVICE BATTERY API</span><span id="battery-support">WAIT</span></footer>
+</section>
   <section class="combat-log widget-two" aria-label="戦闘ログ" aria-live="polite">
     <div class="log-heading"><span><i class="live-dot"></i> COMBAT LOG</span><b>EVENT STREAM</b></div>
     <div class="log-status"><span>TACTICAL FEED</span><b id="log-state">STANDBY</b></div>
@@ -25,12 +25,12 @@
     </ol>
     <div class="log-footer"><span>SECURE CHANNEL</span><b>LINK // 003-C</b></div>
   </section>
-  <section class="widget widget-three" aria-label="脅威分析">
-    <header class="widget-head"><span>03 / THREAT ANALYSIS</span><b id="threat-state">SCANNING</b></header>
-    <div class="threat-number" id="threat-count">00</div><p class="widget-copy">HOSTILE CONTACTS</p>
-    <div class="threat-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <footer class="widget-foot"><span>DETECTION RANGE</span><span>250M</span></footer>
-  </section>
+  <section class="widget widget-three" aria-label="ネットワーク状態">
+  <header class="widget-head"><span>03 / NETWORK LINK</span><b id="network-state">CHECKING</b></header>
+  <div class="network-main"><strong id="network-type">--</strong><span id="network-online">CONNECTION STATUS</span></div>
+  <div class="network-grid"><div><span>DOWNLINK</span><b id="network-downlink">--</b></div><div><span>RTT</span><b id="network-rtt">--</b></div></div>
+  <footer class="widget-foot"><span>NAVIGATOR CONNECTION</span><span id="network-api">DETECTING</span></footer>
+</section>
   <main class="cabinet">
     <header class="masthead">
       <div class="brand-mark" aria-hidden="true"><span></span><i></i><b></b></div>
@@ -79,13 +79,14 @@
     </div>
     <footer><span>TSFV <b>///</b> PIXEL BULLET HELL</span><span>BUILD 0.1.0 <b>///</b> FIRST CONTACT</span><span>© VOID SYSTEMS</span></footer>
   </main>
-  <section class="widget widget-four" aria-label="兵装システム">
-    <header class="widget-head"><span>04 / WEAPON SYSTEM</span><b>ONLINE</b></header>
-    <div class="weapon-readout"><span>POWER LEVEL</span><strong id="widget-power">01</strong></div>
-    <div class="widget-meter"><i id="power-meter" style="width:33%"></i></div>
-    <div class="weapon-readout"><span>HULL STOCK</span><strong id="widget-stock">03</strong></div>
-    <footer class="widget-foot"><span>PLAYER LOADOUT</span><span>TS-01</span></footer>
-  </section>
+  <section class="widget widget-four" aria-label="端末情報">
+  <header class="widget-head"><span>04 / DEVICE PROFILE</span><b>LOCAL</b></header>
+  <div class="device-readout"><span>DISPLAY</span><strong id="device-screen">-- × --</strong></div>
+  <div class="device-readout"><span>PIXEL RATIO</span><strong id="device-dpr">--</strong></div>
+  <div class="device-readout"><span>CPU THREADS</span><strong id="device-cores">--</strong></div>
+  <div class="device-readout"><span>DEVICE MEMORY</span><strong id="device-memory">--</strong></div>
+  <footer class="widget-foot"><span>CLIENT CAPABILITIES</span><span>BROWSER API</span></footer>
+</section>
             <section class="radar-panel" aria-label="索敵レーダー">
             <div class="radar-info-stream" aria-label="リアルタイム情報">
               <span class="stream-tag">LIVE INFO</span>
@@ -100,26 +101,26 @@
               <div class="analog-clock-wrap"><span class="clock-label">ANALOG TIME</span><canvas id="analog-clock" width="120" height="120" aria-label="アナログ時計"></canvas></div>
             </section>
           </section>
-  <section class="widget widget-six" aria-label="ミッション統計">
-    <header class="widget-head"><span>06 / MISSION RECORD</span><b>LIVE</b></header>
-    <div class="record-grid">
-      <div><span>ELAPSED</span><strong id="record-time">00:00</strong></div>
-      <div><span>DESTROYED</span><strong id="record-kills">000</strong></div>
-      <div><span>SCORE</span><strong id="record-score">000000</strong></div>
-    </div>
-    <footer class="widget-foot"><span>COMBAT DATA</span><span>LOCAL SESSION</span></footer>
-  </section>
-  <section class="widget widget-five" aria-label="飛行テレメトリー">
-    <header class="widget-head"><span>05 / FLIGHT TELEMETRY</span><b>LIVE FEED</b></header>
-    <div class="telemetry-vertical">
-      <div><span>HULL POSITION X</span><strong id="flight-x">---</strong></div>
-      <div><span>HULL POSITION Y</span><strong id="flight-y">---</strong></div>
-      <div><span>VELOCITY</span><strong id="flight-speed">0.0</strong></div>
-      <div><span>HOSTILE COUNT</span><strong id="flight-hostiles">00</strong></div>
-      <div><span>MISSION CLOCK</span><strong id="flight-time">00:00</strong></div>
-    </div>
-    <div class="telemetry-vertical-note">FLIGHT DATA LINK<br>ENCRYPTED // STABLE</div>
-  </section>
+  <section class="widget widget-six" aria-label="セッション情報">
+  <header class="widget-head"><span>06 / SESSION MONITOR</span><b>LIVE</b></header>
+  <div class="record-grid">
+    <div><span>PAGE UPTIME</span><strong id="session-uptime">00:00</strong></div>
+    <div><span>JS HEAP</span><strong id="session-heap">N/A</strong></div>
+    <div><span>VISIBILITY</span><strong id="session-visible">VISIBLE</strong></div>
+  </div>
+  <footer class="widget-foot"><span>THIS TAB ONLY</span><span>LOCAL SESSION</span></footer>
+</section>
+  <section class="widget widget-five" aria-label="描画性能">
+  <header class="widget-head"><span>05 / RENDER MONITOR</span><b id="render-state">MEASURING</b></header>
+  <div class="telemetry-vertical">
+    <div><span>FRAME RATE</span><strong id="render-fps">-- FPS</strong></div>
+    <div><span>FRAME TIME</span><strong id="render-frame">-- ms</strong></div>
+    <div><span>VIEWPORT</span><strong id="render-viewport">-- × --</strong></div>
+    <div><span>PIXEL RATIO</span><strong id="render-dpr">--</strong></div>
+    <div><span>PAGE STATE</span><strong id="render-page">VISIBLE</strong></div>
+  </div>
+  <div class="telemetry-vertical-note">REQUESTANIMATIONFRAME<br>CLIENT-SIDE MEASUREMENT</div>
+</section>
   </div>
   <script type="module" src="src/main.js"></script>
 </body>
