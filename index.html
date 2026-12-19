@@ -10,13 +10,26 @@
 </head>
 <body>
   <div class="arcade-stage">
-  <section class="combat-log" aria-label="戦闘ログ" aria-live="polite">
+  <section class="widget widget-one" aria-label="ミッションブリーフィング">
+    <header class="widget-head"><span>01 / MISSION BRIEF</span><b>ACTIVE</b></header>
+    <p class="widget-kicker">PRIMARY OBJECTIVE</p><h2>VOID BREAKER</h2>
+    <p class="widget-copy">敵性反応を排除し、宙域を突破せよ。</p>
+    <div class="widget-meter"><i style="width:18%"></i></div>
+    <footer class="widget-foot"><span>SECTOR 07</span><span>NEBULA</span></footer>
+  </section>
+  <section class="combat-log widget-two" aria-label="戦闘ログ" aria-live="polite">
     <div class="log-heading"><span><i class="live-dot"></i> COMBAT LOG</span><b>EVENT STREAM</b></div>
     <div class="log-status"><span>TACTICAL FEED</span><b id="log-state">STANDBY</b></div>
     <ol id="log-list" class="log-list">
       <li class="log-entry system"><time>00:00</time><span>戦闘ログを初期化しました。</span></li>
     </ol>
     <div class="log-footer"><span>SECURE CHANNEL</span><b>LINK // 003-C</b></div>
+  </section>
+  <section class="widget widget-three" aria-label="脅威分析">
+    <header class="widget-head"><span>03 / THREAT ANALYSIS</span><b id="threat-state">SCANNING</b></header>
+    <div class="threat-number" id="threat-count">00</div><p class="widget-copy">HOSTILE CONTACTS</p>
+    <div class="threat-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <footer class="widget-foot"><span>DETECTION RANGE</span><span>250M</span></footer>
   </section>
   <main class="cabinet">
     <header class="masthead">
