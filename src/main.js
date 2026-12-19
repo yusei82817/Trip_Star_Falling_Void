@@ -18,7 +18,8 @@ const keys = new Set();
 let state = "title", player, enemies = [], bullets = [], shots = [], particles = [];
 let score = 0, highScore = Number(localStorage.getItem("tsfv-high") || 0);
 let elapsed = 0, spawnClock = 0, fireClock = 0, shake = 0, boss = null, bossSpawned = false, lastTime = 0;
-let stars = Array.from({length:105},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:i%9===0?3:1,v:18+Math.random()*65,tw:Math.random()*6}));\nconst nebulae=Array.from({length:12},(_,i)=>({x:(i*83+31)%W,y:i*61+20,w:28+(i%4)*13,h:8+(i%3)*5,c:i%2?"#39205d":"#123b58"}));
+let stars = Array.from({length:105},(_,i)=>({x:Math.random()*W,y:Math.random()*H,s:i%9===0?3:1,v:18+Math.random()*65,tw:Math.random()*6}));
+const nebulae=Array.from({length:12},(_,i)=>({x:(i*83+31)%W,y:i*61+20,w:28+(i%4)*13,h:8+(i%3)*5,c:i%2?"#39205d":"#123b58"}));
 ui.high.textContent = String(highScore).padStart(6,"0");
 
 function reset(){
