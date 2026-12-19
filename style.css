@@ -226,3 +226,18 @@ body{display:block;min-height:100svh;padding:28px 24px;overflow-x:auto}
   .arcade-stage:before,.arcade-stage:after{width:24px;height:24px}
 }
 @media(max-width:480px){.arcade-stage{padding:9px}}
+
+/* Widgets 07-08: persistent storage and input diagnostics */
+.widget-seven{grid-area:w7;min-height:145px;display:flex;flex-direction:column;gap:9px}
+.widget-eight{grid-area:w8;min-height:145px;display:flex;flex-direction:column;gap:9px}
+.storage-numbers{display:flex;align-items:baseline;justify-content:space-between;margin-top:5px}
+.storage-numbers strong{font-size:20px;color:#a9f7ff;font-variant-numeric:tabular-nums}
+.storage-numbers span,.storage-details span,.input-details span{font-size:7px;color:#81779f;letter-spacing:.1em}
+.storage-track{height:9px;padding:1px;border:1px solid #5c527d;background:#080812}
+.storage-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#6c8cff,#8cecff);box-shadow:0 0 8px #8cecff66;transition:width .3s}
+.storage-details,.input-details{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.storage-details b,.input-details strong{font-size:10px;color:#d6d0f2;font-variant-numeric:tabular-nums;text-align:right}
+.arcade-stage{grid-template-areas:"w1 game radar w5" "w2 game radar w5" "w3 w4 w6 w5" "w7 w7 w8 w8"}
+@media(max-width:1250px){.arcade-stage{grid-template-areas:"w1 game radar" "w2 game radar" "w3 w4 w6" "w5 w5 w5" "w7 w7 w8"}}
+@media(max-width:850px){.arcade-stage{grid-template-areas:"game game" "w1 w2" "w3 w4" "radar radar" "w5 w5" "w6 w6" "w7 w8"}}
+@media(max-width:480px){.arcade-stage{grid-template-areas:"game" "w1" "w2" "w3" "w4" "radar" "w5" "w6" "w7" "w8"}}
