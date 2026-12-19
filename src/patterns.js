@@ -1,0 +1,4 @@
+import { Bullet } from "./entities.js";
+export function radialBurst(x,y,count,speed,offset=0,color="#ff6d9d"){const out=[];for(let i=0;i<count;i++){const a=offset+i*Math.PI*2/count;out.push(new Bullet(x,y,Math.cos(a)*speed,Math.sin(a)*speed,5,color));}return out;}
+export function aimedFan(x,y,targetX,targetY,count,spread,speed){const out=[],base=Math.atan2(targetY-y,targetX-x);for(let i=0;i<count;i++){const a=base+(i-(count-1)/2)*spread;out.push(new Bullet(x,y,Math.cos(a)*speed,Math.sin(a)*speed,5));}return out;}
+export function spiralBurst(x,y,count,speed,rotation=0){return radialBurst(x,y,count,speed,rotation,"#ff9b63");}
